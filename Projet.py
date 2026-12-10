@@ -77,13 +77,31 @@ plt.show()
 velib_data = "https://opendata.paris.fr/explore/dataset/velib-emplacement-des-stations/download/?format=geojson&timezone=Europe/Berlin&lang=fr"
 stations = gpd.read_file(velib_data)
 
-print("les 2 premieres stations")
 stations.head(2)
-# voir pour aussi colorier selon catégorie (pour nous une couleur par génotype)
+# voir pour aussi colorier selon categorie (pour nous une couleur par genotype)
 
+
+#Afficher des ligne ou colonnes du tableau pour selectionner ----
 
 print ("proba dêtre en cluster 1 avec k=5")
-print(df_wolf_microsat ["cluster1_k5"])
+print ("crochets simples", type( df_wolf_microsat ["cluster1_k5"]), df_wolf_microsat ["cluster1_k5"]) #colonne de proba que le sample soit en cluster 1 (dans le cas ou k=5)
+
+print ("     ")
+print ("crochets doubles ", type ( df_wolf_microsat [ ["cluster1_k5"] ] ), df_wolf_microsat[ ["cluster1_k5"] ])
+print ("1ere ligne du data.frame")
+print(df_wolf_microsat[ ["region"]])
+
+# Filtrer les lignes ou region = WPL I
+Wpl_li = df_wolf_microsat [ df_wolf_microsat ['region'] == "WPL I"]
+print(Wpl_li)
+#voir le masque boolean
+print ("masque booleen") 
+print (df_wolf_microsat ['region'] == "WPL I")
+print ("tentative indexation")
+print(Wpl_li.iloc[ : , 31])#colonne de la region
+print (Wpl_li.iloc [ : , 32:35]) # colonnes de la proba du cluster pour k = 3 (toutes lignes)
+print (Wpl_li.iloc [1:2 , 32:35 ]) # col proba cluster k3 (ligne1)
+print("test !!")
 
 ## test pour piechart ----
 import matplotlib.pyplot as plt 
