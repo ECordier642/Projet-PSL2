@@ -15,7 +15,7 @@ import openpyxl #ouverture fichier excel
 # Import dataset : fichier excel 
 df_wolf_microsat = pd.read_excel("wolf_microsatellite_genotypes_CentralEurope.xlsx",sheet_name="wolves_CentralEurope", header = [0])
 pd.set_option('display.max_columns', None)
-print(df.head(5)) # print obligatoire pour afficher les résultats
+print(df_wolf_microsat.head(5)) # print obligatoire pour afficher les résultats
 # Nb : python ne comprend pas les cellules fusionnees; elles ont ete defusionnees manuellement sur excel en amont
 
 # df = pd.read_excel("wolf_microsatellite_genotypes_CentralEurope.xlsx",sheet_name="sans_fusion")
@@ -30,15 +30,15 @@ print(df.head(5)) # print obligatoire pour afficher les résultats
 # il faudrait récupérer les limites de la zone d'étude
 # import plotly.express as px
 
-pays = ["Poland", "Lithuania", "Slovakia", "Belarus"]
-fig = px.choropleth(
-    locations=pays,
-    locationmode="country names",
-    scope="europe",
-    title="Pologne, Lituanie, Slovaquie et Biélorussie",
-)
-fig.update_geos(fitbounds="locations", visible=False)
-fig.show()
+# pays = ["Poland", "Lithuania", "Slovakia", "Belarus"]
+# fig = px.choropleth(
+#     locations=pays,
+#     locationmode="country names",
+#     scope="europe",
+#     title="Pologne, Lituanie, Slovaquie et Biélorussie",
+# )
+# fig.update_geos(fitbounds="locations", visible=False)
+# fig.show()
 # Fonctionne montre l'image sur une page internet
 # mais du coup pas ce qu'il y a de pluis pratique
 
@@ -68,8 +68,8 @@ plt.show()
 
 
 # utiliser le centre géométrique de la zone d'étude pour centrer la carte
-minx, miny, maxx, maxy = departements_hexagone.total_bounds
-center = [(miny + maxy) / 2, (minx + maxx) / 2]
+# minx, miny, maxx, maxy = departements_hexagone.total_bounds
+# center = [(miny + maxy) / 2, (minx + maxx) / 2]
 
 # faire apparaitre des données de ponctuelles
 #import geopandas as gpd
@@ -82,8 +82,9 @@ stations.head(2)
 # voir pour aussi colorier selon catégorie (pour nous une couleur par génotype)
 
 
+print ("proba dêtre en cluster 1 avec k=5")
+print(df_wolf_microsat ["cluster1_k5"])
 
-print(df_wolf_microsat$cluster1_k5)
 ## test pour piechart ----
 import matplotlib.pyplot as plt 
 
