@@ -13,7 +13,7 @@ import openpyxl #ouverture fichier excel
 # python.exe -m pip install --upgrade pip
 
 # Import dataset : fichier excel 
-df = pd.read_excel("wolf_microsatellite_genotypes_CentralEurope.xlsx",sheet_name="wolves_CentralEurope", header = [0])
+df_wolf_microsat = pd.read_excel("wolf_microsatellite_genotypes_CentralEurope.xlsx",sheet_name="wolves_CentralEurope", header = [0])
 pd.set_option('display.max_columns', None)
 print(df.head(5)) # print obligatoire pour afficher les résultats
 # Nb : python ne comprend pas les cellules fusionnees; elles ont ete defusionnees manuellement sur excel en amont
@@ -68,18 +68,30 @@ plt.show()
 
 
 # utiliser le centre géométrique de la zone d'étude pour centrer la carte
-#minx, miny, maxx, maxy = departements_hexagone.total_bounds
-#center = [(miny + maxy) / 2, (minx + maxx) / 2]
+minx, miny, maxx, maxy = departements_hexagone.total_bounds
+center = [(miny + maxy) / 2, (minx + maxx) / 2]
 
 # faire apparaitre des données de ponctuelles
 #import geopandas as gpd
 
-#velib_data = "https://opendata.paris.fr/explore/dataset/velib-emplacement-des-stations/download/?format=geojson&timezone=Europe/Berlin&lang=fr"
-#stations = gpd.read_file(velib_data)
+velib_data = "https://opendata.paris.fr/explore/dataset/velib-emplacement-des-stations/download/?format=geojson&timezone=Europe/Berlin&lang=fr"
+stations = gpd.read_file(velib_data)
 
-#stations.head(2)
+print("les 2 premieres stations")
+stations.head(2)
 # voir pour aussi colorier selon catégorie (pour nous une couleur par génotype)
 
 
+
+print(df_wolf_microsat$cluster1_k5)
+## test pour piechart ----
+import matplotlib.pyplot as plt 
+
+labels = ["A", "B", "C", "D"]
+values = [30, 25, 20, 25]
+
+plt.pie (values, labels = labels)
+plt.title ("Test simple pie chart Anaëlle")
+plt.show()
 
 

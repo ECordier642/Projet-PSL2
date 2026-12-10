@@ -2,10 +2,12 @@
 Liste de choses a faire : 
 
 V- enlever les cellules fusionnées et ne garder qu'une cellule d'en tête. 
-- Regarder pour avoir une carte des limites avec plt.
-- relire article pour voir pk cellules fusionne (nom ex FH2001	avec 2 colonnes)
+V Regarder pour avoir une carte des limites avec plt.
+- relire article pour voir pk cellules fusionne (nom ex FH2001	avec 2 colonnes) --> 
 
 
 - chercher comment faire intrapolation spatiale : proba d'être en cluster selon coord
 - chercher a quoi correspondent les groupes (Sud, Bd, Pr …) 
-- piechart (camembert = diagram circ) : proba d'être dans cluster parmi 5 ou 3 (moyenne par groupe (Sud, Bd, Pr …)
+- piechart (camembert = diagram circ) : proba d'être dans cluster parmi 5 ou 3 (moyenne par region (Sud, Bd, Pr …)
+- a partir des coordonnees, afficher les piechart sur les positions geog correspondance
+- chercher comment exclure le grp "putative disperser" de l'intrapolation 
