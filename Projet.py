@@ -1,14 +1,22 @@
+# 0 - Preparation espace de travail ----
+# Packages ----
+### pip install pandas
+### pip install geopandas
 
-pip install pandas
 import pandas as pd
-import geopandas as gpd
-import matplotlib.pyplot as plt
+import geopandas as gpd #cartographie
+import matplotlib.pyplot as plt #"graphes"
 import urllib.request
+import plotly.express as px
+import openpyxl #ouverture fichier excel
+#to update : 
+# python.exe -m pip install --upgrade pip
 
-#df = pd.read_excel("wolf_microsatellite_genotypes_CentralEurope.xlsx",sheet_name="wolves_CentralEurope")
-#pd.set_option('display.max_columns', None)
-#print(df.head(5)) # print obligatoire pour afficher les résultats
-# python ne comprend pas les cellules fusionnées
+# Import dataset : fichier excel 
+df = pd.read_excel("wolf_microsatellite_genotypes_CentralEurope.xlsx",sheet_name="wolves_CentralEurope", header = [0])
+pd.set_option('display.max_columns', None)
+print(df.head(5)) # print obligatoire pour afficher les résultats
+# Nb : python ne comprend pas les cellules fusionnees; elles ont ete defusionnees manuellement sur excel en amont
 
 # df = pd.read_excel("wolf_microsatellite_genotypes_CentralEurope.xlsx",sheet_name="sans_fusion")
 # pd.set_option('display.max_columns', None)
@@ -22,18 +30,19 @@ import urllib.request
 # il faudrait récupérer les limites de la zone d'étude
 # import plotly.express as px
 
-# pays = ["Poland", "Lithuania", "Slovakia", "Belarus"]
-# fig = px.choropleth(
-#     locations=pays,
-#     locationmode="country names",
-#     scope="europe",
-#     title="Pologne, Lituanie, Slovaquie et Biélorussie",
-# )
-# fig.update_geos(fitbounds="locations", visible=False)
-# fig.show()
+pays = ["Poland", "Lithuania", "Slovakia", "Belarus"]
+fig = px.choropleth(
+    locations=pays,
+    locationmode="country names",
+    scope="europe",
+    title="Pologne, Lituanie, Slovaquie et Biélorussie",
+)
+fig.update_geos(fitbounds="locations", visible=False)
+fig.show()
 # Fonctionne montre l'image sur une page internet
 # mais du coup pas ce qu'il y a de pluis pratique
 
+# Afficher la carte -----
 # 1. Télécharger le fichier ZIP de Natural Earth (échelle 1:10m)
 # URL complète et exacte
 parties = [
