@@ -4,3 +4,7 @@ Liste de choses a faire :
 - enlever les cellules fusionnées et ne garder qu'une cellule d'en tête. 
 - Regarder pour avoir une carte des limites avec plt.
 - relire article pour voir pk cellules fusionne (nom ex FH2001	avec 2 colonnes)
+
+
+11/12/26
+- chercher comment faire inference de data genetic
