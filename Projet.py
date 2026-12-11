@@ -80,6 +80,13 @@ stations = gpd.read_file(velib_data)
 
 stations.head(2)
 # voir pour aussi colorier selon categorie (pour nous une couleur par genotype)
+#stations.head(2)
+# voir pour aussi mettre un camember de la probabilité d'appartenance à un cluster (pour K3 et K5)
+# mettre 1 camember par région (moyenne de proba d'appartenance à un cluster)
+# ne pas mettre la region putative breeder qui sont des loups solitaires, biaiserait les analyses
+# utiliser un fond de carte matplotlib et placer des diagrammes circulaires sur une autre carte avec Geopanda
+# combiner les deux
+
 
 
 #Afficher des ligne ou colonnes du tableau pour selectionner ----
