@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt #"graphes"
 import urllib.request
 import plotly.express as px
 import openpyxl #ouverture fichier excel
+import statistics # calc stats : moyenne ...
 #to update : 
 # python.exe -m pip install --upgrade pip
 
@@ -104,16 +105,21 @@ print (Wpl_li.iloc [1:2 , 32:35 ]) # col proba cluster k3 (ligne1)
 print("test !!")
 
 ## calculer la moyenne des proba de cluster dans chaque region
-mean_Wpl = statistics.mean (Wpl_li.iloc [ : , 32:35])
-print(mean_Wpl)
+mean_Wpl_c1_k3 = statistics.mean (Wpl_li.iloc [ : , 32])
+# statistics.mean (Wpl_li.iloc['cluster1_k3'])
+print ("mean_Wpl_c1_k3 = ", mean_Wpl_c1_k3 )
+mean_Wpl_c2_k3 = statistics.mean (Wpl_li.iloc [ : , 33])
+mean_Wpl_c3_k3 = statistics.mean (Wpl_li.iloc [ : , 34])
+
+print("mean_Wpl pour cluster 1, 2, 3 respectivement dans le cas où k=3 : ", mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3 )
 ## test pour piechart ----
 import matplotlib.pyplot as plt 
 print("avant le piechart")
 labels_cluster = ["cluster1_k3" , "cluster2_k3" , "cluster3_k3"]
 values_cluster = [Wpl_li.iloc [ 2 , 32:35 ]]
 print (labels_cluster, values_cluster)
-plt.pie (x = values_cluster[1], labels = labels_cluster)
-plt.title ("Test pie chart k3 Li1 Anaëlle")
+plt.pie (x = (mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3), labels = labels_cluster)
+plt.title ("Pie chart des probabilités par cluster pour k=3, Region WPL I")
 plt.show()
 
 
