@@ -157,5 +157,16 @@ plt.title ("Pie chart des probabilités par cluster pour k=5, Region WPL I")
 plt.show()
 
 
-###REGION 
+###On verifie que les colonnes (numeros selectionnes) correspondent bien aux proba pour 5 cluster
 print ("test du commit cammenbert")
+print ("                ")
+print ("crochets doubles")
+print( Wpl_li.iloc [[ 35]] )#indexe la 35e ligne
+print ("                ")
+print ("crochets simples")
+print( Wpl_li.iloc [: , 35] )#indexe la 35e colonne
+print (Wpl_li.loc[:, 'cluster1_k5']) #indexe la colonne "cluster1_k5"
+print ("Colonne 39 = cluster 5 pour k = 5")
+print( Wpl_li.iloc [: , 39] )#indexe la 35e colonne
+print (Wpl_li.loc[:, 'cluster5_k5']) #indexe la colonne "cluster1_k5"
+
