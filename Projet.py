@@ -103,14 +103,17 @@ print (Wpl_li.iloc [ : , 32:35]) # colonnes de la proba du cluster pour k = 3 (t
 print (Wpl_li.iloc [1:2 , 32:35 ]) # col proba cluster k3 (ligne1)
 print("test !!")
 
+## calculer la moyenne des proba de cluster dans chaque region
+mean_Wpl = statistics.mean (Wpl_li.iloc [ : , 32:35])
+print(mean_Wpl)
 ## test pour piechart ----
 import matplotlib.pyplot as plt 
-
-labels = ["A", "B", "C", "D"]
-values = [30, 25, 20, 25]
-
-plt.pie (values, labels = labels)
-plt.title ("Test simple pie chart Anaëlle")
+print("avant le piechart")
+labels_cluster = ["cluster1_k3" , "cluster2_k3" , "cluster3_k3"]
+values_cluster = [Wpl_li.iloc [ 2 , 32:35 ]]
+print (labels_cluster, values_cluster)
+plt.pie (x = values_cluster[1], labels = labels_cluster)
+plt.title ("Test pie chart k3 Li1 Anaëlle")
 plt.show()
 
 
