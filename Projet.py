@@ -26,7 +26,7 @@ gdf = gpd.GeoDataFrame(
      geometry=gpd.points_from_xy(df_wolf_microsat["coord_x1"], df_wolf_microsat["coord_y1"]),
      crs="EPSG:3035",  # Système géodésique ETRS89-LAEA
 )
-print(gdf)
+
 
 # il faudrait récupérer les limites de la zone d'étude
 # import plotly.express as px
@@ -59,7 +59,7 @@ url = "/".join(parties)
 urllib.request.urlretrieve(url, "pays.zip")
 
 world = gpd.read_file("pays.zip")
-pays_cibles = ["Poland", "Lithuania", "Slovakia", "Belarus"]
+pays_cibles = ["Poland", "Lithuania", "Slovakia", "Belarus", "Ukraine"]
 carte_pays = world[world["ADMIN"].isin(pays_cibles)]
 
 fig, ax = plt.subplots(figsize=(8, 8))
@@ -73,12 +73,13 @@ plt.show()
 # center = [(miny + maxy) / 2, (minx + maxx) / 2]
 
 # faire apparaitre des données de ponctuelles
-#import geopandas as gpd
 
-velib_data = "https://opendata.paris.fr/explore/dataset/velib-emplacement-des-stations/download/?format=geojson&timezone=Europe/Berlin&lang=fr"
-stations = gpd.read_file(velib_data)
+ax = gdf.plot(color='red')
+carte_pays.plot(ax=ax, color="#e8ecef00", edgecolor="black", linewidth=1) # couleur transparente
+plt.title("Pologne, Lituanie, Slovaquie et Biélorussie")
+plt.show()
 
-stations.head(2)
+
 # voir pour aussi colorier selon categorie (pour nous une couleur par genotype)
 #stations.head(2)
 # voir pour aussi mettre un camember de la probabilité d'appartenance à un cluster (pour K3 et K5)
