@@ -156,6 +156,84 @@ plt.pie (x = (mean_Wpl_c1_k5, mean_Wpl_c2_k5, mean_Wpl_c3_k5, mean_Wpl_c4_k5, me
 plt.title ("Pie chart des probabilités par cluster pour k=5, Region WPL I")
 plt.show()
 
+from mpl_toolkits.axes_grid1.inset_locator import inset_axes
+
+# 1. Préparer la figure et l'axe principal de la carte
+fig, ax = plt.subplots(figsize=(10, 10))
+
+# Tracer le fond de carte (Pologne, Lituanie, Slovaquie, Biélorussie)
+carte_pays.plot(ax=ax, color="#f4f4f4", edgecolor="black", linewidth=1)
+
+# 2. Vos données : coordonnées (x, y) et proportions pour chaque région
+# Remplacez x et y par les coordonnées exactes de vos régions (dans le même CRS que carte_pays)
+regions_data = [
+    {
+        "nom": "WPL I",
+        "x": 21.0,  # Longitude (ou coordonnée X)
+        "y": 52.2,  # Latitude (ou coordonnée Y)
+        "valeurs": [
+            mean_Wpl_c1_k5,
+            mean_Wpl_c2_k5,
+            mean_Wpl_c3_k5,
+            mean_Wpl_c4_k5,
+            mean_Wpl_c5_k5,
+        ],
+    },
+    {
+            "nom": "WPL I",
+            "x": 21.0,  # Longitude (ou coordonnée X)
+            "y": 52.2,  # Latitude (ou coordonnée Y)
+            "valeurs": [
+                mean_Wpl_c1_k5,
+                mean_Wpl_c2_k5,
+                mean_Wpl_c3_k5,
+                mean_Wpl_c4_k5,
+                mean_Wpl_c5_k5,
+            ],
+        },
+    # Vous pouvez ajouter vos autres régions ici sur le même modèle :
+    # {"nom": "Autre Region", "x": 24.0, "y": 55.0, "valeurs": [0.1, 0.2, 0.3, 0.2, 0.2]},
+]
+
+# Couleurs fixes pour que tous les camemberts partagent la même légende
+couleurs = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd"]
+
+# 3. Boucle pour dessiner chaque pie chart sur la carte
+for reg in regions_data:
+  # Créer un mini-cadre (0.8 pouce x 0.8 pouce) centré sur (x, y)
+  ax_pie = inset_axes(
+      ax,
+      width=0.8,
+      height=0.8,
+      loc="center",
+      bbox_to_anchor=(reg["x"], reg["y"]),
+      bbox_transform=ax.transData,  # Aligne la position sur les coordonnées de la carte
+      borderpad=0,
+  )
+
+  # Dessiner le pie chart dans ce mini-cadre
+  wedges, _ = ax_pie.pie(
+      reg["valeurs"],
+      colors=couleurs,
+      wedgeprops={
+          "edgecolor": "white",
+          "linewidth": 0.5,
+      },  # Bordure blanche pour la lisibilité
+  )
+
+# 4. Ajouter une légende globale (en utilisant les parts du dernier camembert tracé)
+ax.legend(
+    wedges,
+    labels_cluster_k5,
+    title="Clusters (k=5)",
+    loc="lower left",
+    frameon=True,
+)
+
+ax.set_title("Probabilités par cluster (k=5) - Pologne, Lituanie, Slovaquie et Biélorussie")
+plt.show()
+
+
 
 ###REGION 
 print ("test du commit cammenbert")
