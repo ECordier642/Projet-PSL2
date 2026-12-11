@@ -19,14 +19,14 @@ pd.set_option('display.max_columns', None)
 print(df_wolf_microsat.head(5)) # print obligatoire pour afficher les résultats
 # Nb : python ne comprend pas les cellules fusionnees; elles ont ete defusionnees manuellement sur excel en amont
 
-# df = pd.read_excel("wolf_microsatellite_genotypes_CentralEurope.xlsx",sheet_name="sans_fusion")
-# pd.set_option('display.max_columns', None)
-# print(df.head(5))
-# gdf = gpd.GeoDataFrame(
-#     df,
-#     geometry=gpd.points_from_xy(df["x1"], df["y1"]),
-#     crs="EPSG:4326",  # Système standard GPS (WGS 84)
-# )
+pd.set_option('display.max_columns', None)
+print(df_wolf_microsat.head(5))
+gdf = gpd.GeoDataFrame(
+     df_wolf_microsat,
+     geometry=gpd.points_from_xy(df_wolf_microsat["coord_x1"], df_wolf_microsat["coord_y1"]),
+     crs="EPSG:3035",  # Système géodésique ETRS89-LAEA
+)
+print(gdf)
 
 # il faudrait récupérer les limites de la zone d'étude
 # import plotly.express as px
