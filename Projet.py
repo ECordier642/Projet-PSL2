@@ -170,3 +170,65 @@ print ("Colonne 39 = cluster 5 pour k = 5")
 print( Wpl_li.iloc [: , 39] )#indexe la 35e colonne
 print (Wpl_li.loc[:, 'cluster5_k5']) #indexe la colonne "cluster1_k5"
 
+##REGION
+# Filtrer les lignes ou region = WPL I
+# Wpl_li = df_wolf_microsat [ df_wolf_microsat ['region'] == "WPL I"]
+# print(Wpl_li)
+# #voir le masque boolean
+# print ("masque booleen") 
+# print (df_wolf_microsat ['region'] == "WPL I")
+# print ("tentative indexation")
+
+#resume du dataset
+# res = df_wolf_microsat.describe (include = 'object')#resume global des var categorielles + num
+res = df_wolf_microsat['region'].value_counts #nombre de lignes pour chaque region
+print(res)
+res2 = df_wolf_microsat.astype ('object').describe
+print(res2)
+
+print("                 ")
+description_WPL = Wpl_li.describe()
+print("description_WPL",  description_WPL)#valeurs moyenne des proba cluster correspond bien a ce qu'on a calcule precedemment
+print ("                    ")
+print ("liste des regions") 
+#WPL I, WPL II, NWPL, VRV, CentrPL, NEPL I, NEPL II, LT, BY-UA, SEPL, CarpMTS, putative disperser
+
+
+
+
+print (df_wolf_microsat['region'])
+
+
+##################################################################
+######EN COURS : FAIRE LES PIECHART DES REGIONS SUIVANTES
+# #Moyenne pour REGION WPL II # WPL II
+Wpl2_li = df_wolf_microsat [ df_wolf_microsat ['region'] == "WPL II"]
+print(Wpl_li2)
+#voir le masque boolean
+print ("masque booleen") 
+print (df_wolf_microsat ['region'] == "WPL I")
+# print ("                        ")
+# print (" Cas où k=3")
+# print(Wpl_li.iloc[ : , 31])#colonne de la region
+# print (Wpl_li.iloc [ : , 32:35]) # colonnes de la proba du cluster pour k = 3 (toutes lignes)
+# print (Wpl_li.iloc [1:2 , 32:35 ]) # col proba cluster k3 (ligne1)
+# print("test !!")
+
+# ## calculer la moyenne des proba de cluster dans chaque region
+# mean_Wpl_c1_k3 = statistics.mean (Wpl_li.iloc [ : , 32])
+# # statistics.mean (Wpl_li.iloc['cluster1_k3'])
+# print ("mean_Wpl_c1_k3 = ", mean_Wpl_c1_k3 )
+# mean_Wpl_c2_k3 = statistics.mean (Wpl_li.iloc [ : , 33])
+# mean_Wpl_c3_k3 = statistics.mean (Wpl_li.iloc [ : , 34])
+
+# print("mean_Wpl pour cluster 1, 2, 3 respectivement dans le cas où k=3 : ", mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3 )
+# ## test pour piechart ----
+# import matplotlib.pyplot as plt 
+# print("avant le piechart")
+# labels_cluster = ["cluster1_k3" , "cluster2_k3" , "cluster3_k3"]
+# values_cluster = [Wpl_li.iloc [ 2 , 32:35 ]]
+# print (labels_cluster, values_cluster)
+# plt.pie (x = (mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3), labels = labels_cluster)
+# plt.title ("Pie chart des probabilités par cluster pour k=3, Region WPL I")
+# plt.show()
+
