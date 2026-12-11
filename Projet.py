@@ -99,6 +99,10 @@ print(Wpl_li)
 print ("masque booleen") 
 print (df_wolf_microsat ['region'] == "WPL I")
 print ("tentative indexation")
+
+#Moyenne pour REGION WPL I 
+print ("                        ")
+print (" Cas où k=3")
 print(Wpl_li.iloc[ : , 31])#colonne de la region
 print (Wpl_li.iloc [ : , 32:35]) # colonnes de la proba du cluster pour k = 3 (toutes lignes)
 print (Wpl_li.iloc [1:2 , 32:35 ]) # col proba cluster k3 (ligne1)
@@ -122,4 +126,28 @@ plt.pie (x = (mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3), labels = labels_c
 plt.title ("Pie chart des probabilités par cluster pour k=3, Region WPL I")
 plt.show()
 
+#cas avec 5 clusters
+print ("                    ")
+print ("cas avec 5 cluster pour region WPL I")
+
+## calculer la moyenne des proba de cluster dans chaque region pour k=5
+mean_Wpl_c1_k5 = statistics.mean (Wpl_li.iloc [ : , 35])
+# statistics.mean (Wpl_li.iloc['cluster1_k3'])
+print ("mean_Wpl_c1_k5 = ", mean_Wpl_c1_k5 )
+mean_Wpl_c2_k5 = statistics.mean (Wpl_li.iloc [ : , 36])
+mean_Wpl_c3_k5 = statistics.mean (Wpl_li.iloc [ : , 37])
+mean_Wpl_c4_k5 = statistics.mean (Wpl_li.iloc [ : , 38])
+mean_Wpl_c5_k5 = statistics.mean (Wpl_li.iloc [ : , 39])
+
+print("mean_Wpl pour cluster 1, 2, 3, 4, 5, respectivement dans le cas où k=5 : ", mean_Wpl_c1_k5, mean_Wpl_c2_k5, mean_Wpl_c3_k5, mean_Wpl_c4_k5, mean_Wpl_c4_k5 )
+print("avant le piechart")
+labels_cluster_k5 = ["cluster1_k5" , "cluster2_k5" , "cluster3_k5", "cluster4_k5", "cluster5_k5" ]
+values_cluster_k5 = [Wpl_li.iloc [ 2 , 32:35 ]]
+print (labels_cluster, values_cluster)
+plt.pie (x = (mean_Wpl_c1_k5, mean_Wpl_c2_k5, mean_Wpl_c3_k5, mean_Wpl_c4_k5, mean_Wpl_c4_k5), labels = labels_cluster_k5)
+plt.title ("Pie chart des probabilités par cluster pour k=5, Region WPL I")
+plt.show()
+
+
+###REGION 
 
