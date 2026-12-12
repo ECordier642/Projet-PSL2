@@ -168,8 +168,8 @@ for i in df_wolf_microsat ['region'].unique():
       'mean_region_c1_k3': dz_zone.iloc[:, 32].mean(),
       'mean_region_c2_k3': dz_zone.iloc[:, 33].mean(),
       'mean_region_c3_k3': dz_zone.iloc[:, 34].mean(),
-      'mean_coord_X': dz_zone.iloc[:,30].mean(),
-      'mean_coord_Y': dz_zone.iloc[:,31].mean(),
+      'mean_coord_X': dz_zone.iloc[:,29].mean(),
+      'mean_coord_Y': dz_zone.iloc[:,30].mean(),
       'mean_region_c1_k5': dz_zone.iloc[:, 35].mean(),
       'mean_region_c2_k5': dz_zone.iloc[:, 36].mean(),
       'mean_region_c3_k5': dz_zone.iloc[:, 37].mean(),
@@ -204,14 +204,14 @@ carte_pays.plot(ax=ax, color="#f4f4f4", edgecolor="black", linewidth=1)
 couleurs = ["#1f77b4", "#ff7f0e", "#2ca02c"]
 
 # 3. Boucle pour dessiner chaque pie chart sur la carte
-for reg in df_zone.iloc[:11,:]: # on ne veut pas prendre le diagramme des putative disperseurs
+for idx,reg in df_zone.iloc[:11,:].iterrows(): # on ne veut pas prendre le diagramme des putative disperseurs
   # Créer un mini-cadre (0.8 pouce x 0.8 pouce) centré sur (x, y)
   ax_pie = inset_axes(
       ax,
       width=0.8,
       height=0.8,
       loc="center",
-      bbox_to_anchor=(reg["mean_coord_X"], reg["mean_coord_Y"]),
+      bbox_to_anchor=(reg.iloc[4], reg.iloc[5]),
       bbox_transform=ax.transData,  # Aligne la position sur les coordonnées de la carte
       borderpad=0,
   )
@@ -239,23 +239,29 @@ ax.set_title("Probabilités par cluster (k=3) - Pologne, Lituanie, Slovaquie et 
 plt.show()
 
 # Maintenant pour K=5
+fig2, bx = plt.subplots(figsize=(10, 10))
+carte_pays.plot(ax=bx, color="#e8ecef00", edgecolor="black", linewidth=1)
+bx.set_xlim(ax.get_xlim())  # garde exactement le même cadrage que ax
+bx.set_ylim(ax.get_ylim())
+
 couleurs_k5 = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd"]
 
 # 3. Boucle pour dessiner chaque pie chart sur la carte
-for reg in len(df_zone):
+print("zone selectionnees pour carto",df_zone.iloc[:11,0]) # vérifier qu'on exclue bien les putative breeders
+for idx, reg in df_zone.iloc[:11,:].iterrows():
   # Créer un mini-cadre (0.8 pouce x 0.8 pouce) centré sur (x, y)
-  ax_pie = inset_axes(
-      ax,
+  bx_pie = inset_axes(
+      bx,
       width=0.8,
       height=0.8,
       loc="center",
-      bbox_to_anchor=(reg["mean_coord_X"], reg["mean_coord_Y"]),
-      bbox_transform=ax.transData,  # Aligne la position sur les coordonnées de la carte
+      bbox_to_anchor=(reg.iloc[4], reg.iloc[5]),
+      bbox_transform=bx.transData,  # Aligne la position sur les coordonnées de la carte
       borderpad=0,
   )
 
   # Dessiner le pie chart dans ce mini-cadre
-  wedges, _ = ax_pie.pie(
+  wedges, _ = bx_pie.pie(
       reg[["mean_region_c1_k5","mean_region_c2_k5","mean_region_c3_k5","mean_region_c4_k5","mean_region_c5_k5"]],
       colors=couleurs_k5,
       wedgeprops={
@@ -264,7 +270,7 @@ for reg in len(df_zone):
       },  # Bordure blanche pour la lisibilité
   )
 # 4. Ajouter une légende globale (en utilisant les parts du dernier camembert tracé)
-ax.legend(
+bx.legend(
     wedges,
     labels_cluster_k5,
     title="Clusters (k=5)",
@@ -272,7 +278,7 @@ ax.legend(
     frameon=True,
 )
 
-ax.set_title("Probabilités par cluster (k=5) - Pologne, Lituanie, Slovaquie et Biélorussie")
+bx.set_title("Probabilités par cluster (k=5) - Pologne, Lituanie, Slovaquie et Biélorussie")
 plt.show()
 
 
@@ -321,11 +327,11 @@ print (df_wolf_microsat['region'])
 ##################################################################
 ######EN COURS : FAIRE LES PIECHART DES REGIONS SUIVANTES
 # #Moyenne pour REGION WPL II # WPL II
-Wpl2_li = df_wolf_microsat [ df_wolf_microsat ['region'] == "WPL II"]
-print(Wpl_li2)
-#voir le masque boolean
-print ("masque booleen") 
-print (df_wolf_microsat ['region'] == "WPL I")
+# Wpl2_li = df_wolf_microsat [ df_wolf_microsat ['region'] == "WPL II"]
+# print(Wpl_li2)
+# #voir le masque boolean
+# print ("masque booleen") 
+# print (df_wolf_microsat ['region'] == "WPL I")
 # print ("                        ")
 # print (" Cas où k=3")
 # print(Wpl_li.iloc[ : , 31])#colonne de la region
