@@ -14,7 +14,7 @@ import statistics # calc stats : moyenne ...
 # python.exe -m pip install --upgrade pip
 
 # Import dataset : fichier excel 
-df_wolf_microsat = pd.read_excel("wolf_microsatellite_genotypes_CentralEurope.xlsx",sheet_name="wolves_CentralEurope", header = [0])
+df_wolf_microsat = pd.read_excel("wolf_microsatellite_genotypes_CentralEurope(1).xlsx",sheet_name="wolves_CentralEurope", header = [0])
 pd.set_option('display.max_columns', None)
 print(df_wolf_microsat.head(5)) # print obligatoire pour afficher les résultats
 # Nb : python ne comprend pas les cellules fusionnees; elles ont ete defusionnees manuellement sur excel en amont
@@ -125,9 +125,9 @@ print("mean_Wpl pour cluster 1, 2, 3 respectivement dans le cas où k=3 : ", mea
 ## test pour piechart ----
 import matplotlib.pyplot as plt 
 print("avant le piechart")
-labels_cluster = ["cluster1_k3" , "cluster2_k3" , "cluster3_k3"]
-values_cluster = [Wpl_li.iloc [ 2 , 32:35 ]]
-print (labels_cluster, values_cluster)
+labels_cluster_k3 = ["cluster1_k3" , "cluster2_k3" , "cluster3_k3"]
+values_cluster_k3 = [Wpl_li.iloc [ 2 , 32:35 ]]
+print (labels_cluster_k3, values_cluster_k3)
 plt.pie (x = (mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3), labels = labels_cluster)
 plt.title ("Pie chart des probabilités par cluster pour k=3, Region WPL I")
 plt.show()
@@ -169,6 +169,11 @@ for i in df_wolf_microsat ['region'].unique():
       'mean_region_c3_k3': dz_zone.iloc[:, 34].mean(),
       'mean_coord_X': dz_zone.iloc[:,30].mean(),
       'mean_coord_Y': dz_zone.iloc[:,31].mean(),
+      'mean_region_c1_k5': dz_zone.iloc[:, 35].mean(),
+      'mean_region_c2_k5': dz_zone.iloc[:, 36].mean(),
+      'mean_region_c3_k5': dz_zone.iloc[:, 37].mean(),
+      'mean_region_c4_k5': dz_zone.iloc[:, 38].mean(),
+      'mean_region_c5_k5': dz_zone.iloc[:, 39].mean(),
   })
 df_zone = pd.DataFrame(zone)
 print(df_zone)
@@ -180,54 +185,39 @@ carte_pays.plot(ax=ax, color="#f4f4f4", edgecolor="black", linewidth=1)
 
 # 2. Vos données : coordonnées (x, y) et proportions pour chaque région
 # Remplacez x et y par les coordonnées exactes de vos régions (dans le même CRS que carte_pays)
-regions_data = [
-    {
-        "nom": "WPL I",
-        "x": 21.0,  # Longitude (ou coordonnée X)
-        "y": 52.2,  # Latitude (ou coordonnée Y)
-        "valeurs": [
-            mean_Wpl_c1_k5,
-            mean_Wpl_c2_k5,
-            mean_Wpl_c3_k5,
-            mean_Wpl_c4_k5,
-            mean_Wpl_c5_k5,
-        ],
-    },
-    {
-            "nom": "WPL I",
-            "x": 21.0,  # Longitude (ou coordonnée X)
-            "y": 52.2,  # Latitude (ou coordonnée Y)
-            "valeurs": [
-                mean_Wpl_c1_k5,
-                mean_Wpl_c2_k5,
-                mean_Wpl_c3_k5,
-                mean_Wpl_c4_k5,
-                mean_Wpl_c5_k5,
-            ],
-        },
-    # Vous pouvez ajouter vos autres régions ici sur le même modèle :
-    # {"nom": "Autre Region", "x": 24.0, "y": 55.0, "valeurs": [0.1, 0.2, 0.3, 0.2, 0.2]},
-]
+# regions_data = [
+#     { 
+#        for j in len(df_zone) :
+#         "nom": df_zone.iloc[j,1],
+#         "x": df_zone.iloc[j,5],  # Longitude (ou coordonnée X)
+#         "y": df_zone.iloc[j,6],  # Latitude (ou coordonnée Y)
+#         "valeurs": [
+#             df_zone.iloc[j,2],
+#             df_zone.iloc[j,3],
+#             df_zone.iloc[j,4],
+#         ],
+#     }
+# ]
 
 # Couleurs fixes pour que tous les camemberts partagent la même légende
-couleurs = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd"]
+couleurs = ["#1f77b4", "#ff7f0e", "#2ca02c"]
 
 # 3. Boucle pour dessiner chaque pie chart sur la carte
-for reg in regions_data:
+for reg in df_zone.iloc[:11,:]: # on ne veut pas prendre le diagramme des putative disperseurs
   # Créer un mini-cadre (0.8 pouce x 0.8 pouce) centré sur (x, y)
   ax_pie = inset_axes(
       ax,
       width=0.8,
       height=0.8,
       loc="center",
-      bbox_to_anchor=(reg["x"], reg["y"]),
+      bbox_to_anchor=(reg["mean_coord_X"], reg["mean_coord_Y"]),
       bbox_transform=ax.transData,  # Aligne la position sur les coordonnées de la carte
       borderpad=0,
   )
 
   # Dessiner le pie chart dans ce mini-cadre
   wedges, _ = ax_pie.pie(
-      reg["valeurs"],
+      reg[["mean_region_c1_k3","mean_region_c2_k3","mean_region_c3_k3"]],
       colors=couleurs,
       wedgeprops={
           "edgecolor": "white",
@@ -235,6 +225,43 @@ for reg in regions_data:
       },  # Bordure blanche pour la lisibilité
   )
 
+# 4. Ajouter une légende globale (en utilisant les parts du dernier camembert tracé)
+ax.legend(
+    wedges,
+    labels_cluster_k3,
+    title="Clusters (k=3)",
+    loc="lower left",
+    frameon=True,
+)
+
+ax.set_title("Probabilités par cluster (k=3) - Pologne, Lituanie, Slovaquie et Biélorussie")
+plt.show()
+
+# Maintenant pour K=5
+couleurs_k5 = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd"]
+
+# 3. Boucle pour dessiner chaque pie chart sur la carte
+for reg in len(df_zone):
+  # Créer un mini-cadre (0.8 pouce x 0.8 pouce) centré sur (x, y)
+  ax_pie = inset_axes(
+      ax,
+      width=0.8,
+      height=0.8,
+      loc="center",
+      bbox_to_anchor=(reg["mean_coord_X"], reg["mean_coord_Y"]),
+      bbox_transform=ax.transData,  # Aligne la position sur les coordonnées de la carte
+      borderpad=0,
+  )
+
+  # Dessiner le pie chart dans ce mini-cadre
+  wedges, _ = ax_pie.pie(
+      reg[["mean_region_c1_k5","mean_region_c2_k5","mean_region_c3_k5","mean_region_c4_k5","mean_region_c5_k5"]],
+      colors=couleurs_k5,
+      wedgeprops={
+          "edgecolor": "white",
+          "linewidth": 0.5,
+      },  # Bordure blanche pour la lisibilité
+  )
 # 4. Ajouter une légende globale (en utilisant les parts du dernier camembert tracé)
 ax.legend(
     wedges,
@@ -246,7 +273,6 @@ ax.legend(
 
 ax.set_title("Probabilités par cluster (k=5) - Pologne, Lituanie, Slovaquie et Biélorussie")
 plt.show()
-
 
 
 ###On verifie que les colonnes (numeros selectionnes) correspondent bien aux proba pour 5 cluster
