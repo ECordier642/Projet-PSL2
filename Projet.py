@@ -18,6 +18,7 @@ df_wolf_microsat = pd.read_excel("wolf_microsatellite_genotypes_CentralEurope(1)
 pd.set_option('display.max_columns', None)
 print(df_wolf_microsat.head(5)) # print obligatoire pour afficher les résultats
 # Nb : python ne comprend pas les cellules fusionnees; elles ont ete defusionnees manuellement sur excel en amont
+print(df_wolf_microsat.iloc[:,:].dtypes)
 
 pd.set_option('display.max_columns', None)
 print(df_wolf_microsat.head(5))
