@@ -80,8 +80,6 @@ plt.title("Pologne, Lituanie, Slovaquie et Biélorussie")
 plt.show()
 
 
-# voir pour aussi colorier selon categorie (pour nous une couleur par genotype)
-#stations.head(2)
 # voir pour aussi mettre un camember de la probabilité d'appartenance à un cluster (pour K3 et K5)
 # mettre 1 camember par région (moyenne de proba d'appartenance à un cluster)
 # ne pas mettre la region putative breeder qui sont des loups solitaires, biaiserait les analyses
@@ -158,6 +156,22 @@ plt.show()
 
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 
+print("TEST MOYENNE GENOTYPES PAR REGION")
+zone = []
+# Faire les autres moyennes par régions
+for i in df_wolf_microsat ['region'].unique():
+   dz_zone = df_wolf_microsat[df_wolf_microsat['region'] == i]
+  # On stocke les résultats de la région dans un dictionnaire
+   zone.append({
+      'region': i,
+      'mean_region_c1_k3': dz_zone.iloc[:, 32].mean(),
+      'mean_region_c2_k3': dz_zone.iloc[:, 33].mean(),
+      'mean_region_c3_k3': dz_zone.iloc[:, 34].mean(),
+      'mean_coord_X': dz_zone.iloc[:,30].mean(),
+      'mean_coord_Y': dz_zone.iloc[:,31].mean(),
+  })
+df_zone = pd.DataFrame(zone)
+print(df_zone)
 # 1. Préparer la figure et l'axe principal de la carte
 fig, ax = plt.subplots(figsize=(10, 10))
 
