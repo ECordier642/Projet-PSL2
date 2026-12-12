@@ -128,7 +128,7 @@ print("avant le piechart")
 labels_cluster_k3 = ["cluster1_k3" , "cluster2_k3" , "cluster3_k3"]
 values_cluster_k3 = [Wpl_li.iloc [ 2 , 32:35 ]]
 print (labels_cluster_k3, values_cluster_k3)
-plt.pie (x = (mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3), labels = labels_cluster)
+plt.pie (x = (mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3), labels = labels_cluster_k3)
 plt.title ("Pie chart des probabilités par cluster pour k=3, Region WPL I")
 plt.show()
 
@@ -149,7 +149,7 @@ print("mean_Wpl pour cluster 1, 2, 3, 4, 5, respectivement dans le cas où k=5 :
 print("avant le piechart")
 labels_cluster_k5 = ["cluster1_k5" , "cluster2_k5" , "cluster3_k5", "cluster4_k5", "cluster5_k5" ]
 values_cluster_k5 = [Wpl_li.iloc [ 2 , 32:35 ]]
-print (labels_cluster, values_cluster)
+print (labels_cluster_k5, values_cluster_k5)
 plt.pie (x = (mean_Wpl_c1_k5, mean_Wpl_c2_k5, mean_Wpl_c3_k5, mean_Wpl_c4_k5, mean_Wpl_c4_k5), labels = labels_cluster_k5)
 plt.title ("Pie chart des probabilités par cluster pour k=5, Region WPL I")
 plt.show()
