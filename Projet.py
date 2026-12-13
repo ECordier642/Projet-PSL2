@@ -10,6 +10,8 @@ import urllib.request
 import plotly.express as px
 import openpyxl #ouverture fichier excel
 import statistics # calc stats : moyenne ...
+import numpy as np
+from scipy.interpolate import NearestNDInterpolator
 #to update : 
 # python.exe -m pip install --upgrade pip
 
@@ -357,3 +359,62 @@ print (df_wolf_microsat['region'])
 # plt.title ("Pie chart des probabilités par cluster pour k=3, Region WPL I")
 # plt.show()
 
+### PARTIE INTERPOLATION
+from scipy.interpolate import interp2d
+# matrice de X et y avec la valeur l'appartenance au cluster la plus probable
+# première technique que j'ai vu : faire une matrice avec x et y en ligne et colonnes
+# Le gars qui a fait sa matrcie montre des valeurs qui sont croissantes, peut être que c'est important
+# Ensuite on fait interp2d(x,y,kind = 'type d interpolation ici jesaispas', fill_value = si on est en dehors des zones de prédictions)
+# Ensuite on peut écrire f(x,y) où f contient la fonction interpolate tout remplie pour avoir les valeurs qu'on veut
+# Aussi pour chaque point x,y on a qu'une valeur ça voudrait dire qu'on devrait ne garder que la proba la plus haute pour chaque individus
+
+# deuxième technique : 
+# # package SciPy
+# créer un espace linéaire x et un autre y
+# et ensuite créer une grille basée sur ces axes
+# fonction interpolate.griddate((x_flat,y_flat),z_flat,(espacelin_x,espacelin_y),method=linear)
+# z_flat correspondrait dans notre cas à l'appartenance à un groupe c1, c2 ou c3
+
+# Ces technique là c'est pour des variables z quantitatives nous on a une variable catégorielle
+
+sansputative = df_wolf_microsat[df_wolf_microsat['region'] != "putative disperser"]
+print("colonnes de proba")
+print(sansputative.iloc[:, 32:35])
+# ensuite créer une colonne qui ne comprend que la valeur catégorielle la plus probable d'appartenance à un groupe
+val = sansputative.iloc[:, 33:35].idxmax(axis=1)
+# ensuite associer le vecteur val au tableau
+sansputative["val"] = val
+print(sansputative)
+# maintenant créer une matrice avec x et y
+
+tableau = sansputative.pivot_table(index="coord_x1", columns="coord_y1", values="val",aggfunc=list)
+tableau = pd.DataFrame(tableau)
+print(tableau)
+print(type(tableau))
+print("Index :", getattr(tableau, "index", None))
+print("Colonnes :", getattr(tableau, "columns", None))
+X, Y = np.meshgrid(tableau.columns.astype(float), tableau.index.astype(float))
+valeurs = tableau.to_numpy(dtype=object)
+
+mask = pd.notna(valeurs)
+categories, codes_connus = np.unique(valeurs[mask], return_inverse=True)
+
+# 3. Entraîner l'interpolateur 2D (plus proche voisin)
+points_connus = np.column_stack((X[mask], Y[mask]))
+interp = NearestNDInterpolator(points_connus, codes_connus, rescale=True)
+
+# 4. Interpoler toute la grille et reconstruire le DataFrame
+codes_grille = interp(X, Y).astype(int)
+tableau_interpole = pd.DataFrame(
+    categories[codes_grille],
+    index=tableau.index,
+    columns=tableau.columns,
+)
+
+print(tableau_interpole.head())
+
+# faire une map avec l'apparenance au groupe prédit
+ax = 
+carte_pays.plot(ax=ax, color="#e8ecef00", edgecolor="black", linewidth=1) # couleur transparente
+plt.title("Pologne, Lituanie, Slovaquie et Biélorussie")
+plt.show()
