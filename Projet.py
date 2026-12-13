@@ -12,8 +12,7 @@ import openpyxl #ouverture fichier excel
 import statistics # calc stats : moyenne ...
 import numpy as np
 from scipy.interpolate import NearestNDInterpolator
-#to update : 
-# python.exe -m pip install --upgrade pip
+from matplotlib.colors import ListedColormap
 
 # Import dataset : fichier excel 
 df_wolf_microsat = pd.read_excel("wolf_microsatellite_genotypes_CentralEurope(1).xlsx",sheet_name="wolves_CentralEurope", header = [0])
@@ -381,40 +380,112 @@ sansputative = df_wolf_microsat[df_wolf_microsat['region'] != "putative disperse
 print("colonnes de proba")
 print(sansputative.iloc[:, 32:35])
 # ensuite créer une colonne qui ne comprend que la valeur catégorielle la plus probable d'appartenance à un groupe
-val = sansputative.iloc[:, 33:35].idxmax(axis=1)
+val = sansputative.iloc[:, 32:35].idxmax(axis=1)
+
 # ensuite associer le vecteur val au tableau
 sansputative["val"] = val
 print(sansputative)
-# maintenant créer une matrice avec x et y
 
-tableau = sansputative.pivot_table(index="coord_x1", columns="coord_y1", values="val",aggfunc=list)
-tableau = pd.DataFrame(tableau)
-print(tableau)
-print(type(tableau))
-print("Index :", getattr(tableau, "index", None))
-print("Colonnes :", getattr(tableau, "columns", None))
-X, Y = np.meshgrid(tableau.columns.astype(float), tableau.index.astype(float))
-valeurs = tableau.to_numpy(dtype=object)
+# Faire un graph pour visualiser la position des loups selon leur genotype
+positions_genotype = gpd.GeoDataFrame(
+     sansputative,
+     geometry=gpd.points_from_xy(sansputative["coord_x1"], sansputative["coord_y1"]),
+     crs="EPSG:3035",  # Système géodésique ETRS89-LAEA
+)
+couleurs = ["#1f77b4", "#ff7f0e", "#2ca02c"]
+cmap = ListedColormap(couleurs)
 
-mask = pd.notna(valeurs)
-categories, codes_connus = np.unique(valeurs[mask], return_inverse=True)
-
-# 3. Entraîner l'interpolateur 2D (plus proche voisin)
-points_connus = np.column_stack((X[mask], Y[mask]))
-interp = NearestNDInterpolator(points_connus, codes_connus, rescale=True)
-
-# 4. Interpoler toute la grille et reconstruire le DataFrame
-codes_grille = interp(X, Y).astype(int)
-tableau_interpole = pd.DataFrame(
-    categories[codes_grille],
-    index=tableau.index,
-    columns=tableau.columns,
+# 3. Tracé du fond de carte en premier
+fig, ax = plt.subplots(figsize=(10, 8))
+carte_pays.plot(
+    ax=ax,
+    color="#e8ecef",      # Fond gris très clair (ou "none" pour transparent)
+    edgecolor="black",
+    linewidth=1
 )
 
-print(tableau_interpole.head())
+# 4. Tracé des points par génotype par-dessus
+positions_genotype.plot(
+    ax=ax,
+    column="val",         # Remplacez "val" par le nom de la colonne contenant le génotype
+    cmap=cmap,            # Votre palette de 3 couleurs
+    categorical=True,     # Indique qu'il s'agit de catégories (génotypes) et non de nombres
+    legend=True,          # Affiche automatiquement la légende des génotypes
+    markersize=25,        # Taille des points
+    alpha=0.8             # Légère transparence pour voir les points qui se chevauchent
+)
 
-# faire une map avec l'apparenance au groupe prédit
-ax = 
-carte_pays.plot(ax=ax, color="#e8ecef00", edgecolor="black", linewidth=1) # couleur transparente
 plt.title("Pologne, Lituanie, Slovaquie et Biélorussie")
+plt.show()
+
+# maintenant créer une matrice avec x et y
+
+# 1. Garder toutes les lignes valides sans aucun regroupement
+df_complet = sansputative.dropna(subset=["coord_x1", "coord_y1", "val"]).copy()
+
+# 2. Ajouter un micro-décalage uniquement aux points en doublon pour éviter l'écrasement
+doublons = df_complet.duplicated(subset=["coord_x1", "coord_y1"], keep=False)
+echelle_x = (df_complet["coord_x1"].max() - df_complet["coord_x1"].min()) * 0.002
+echelle_y = (df_complet["coord_y1"].max() - df_complet["coord_y1"].min()) * 0.002
+
+np.random.seed(42)  # Pour garder toujours le même rendu
+df_complet.loc[doublons, "coord_x1"] += np.random.uniform(-echelle_x, echelle_x, doublons.sum())
+df_complet.loc[doublons, "coord_y1"] += np.random.uniform(-echelle_y, echelle_y, doublons.sum())
+
+# 3. Extraire directement tous les points
+points_connus = df_complet[["coord_x1", "coord_y1"]].to_numpy(dtype=float)
+categories, codes_connus = np.unique(df_complet["val"], return_inverse=True)
+
+# 4. Créer la grille fine sur toute la zone d'étude
+resolution = 500
+x_grille = np.linspace(points_connus[:, 0].min(), points_connus[:, 0].max(), resolution)
+y_grille = np.linspace(points_connus[:, 1].min(), points_connus[:, 1].max(), resolution)
+X_fin, Y_fin = np.meshgrid(x_grille, y_grille)
+
+# 5. Interpoler et tracer
+interpolateur = NearestNDInterpolator(points_connus, codes_connus)
+Z_fin = interpolateur(X_fin, Y_fin)
+
+fig, ax = plt.subplots(figsize=(8, 6))
+
+carte_pays.plot(ax=ax, color="#f4f4f4", edgecolor="black", linewidth=1)
+cmap = ListedColormap(couleurs)
+
+grille_points = gpd.GeoDataFrame(
+    geometry=gpd.points_from_xy(X_fin.ravel(), Y_fin.ravel()),
+    crs=carte_pays.crs  # Même système de coordonnées que votre carte
+)
+
+# 2. Identifier uniquement les points situés à l'intérieur de vos pays
+points_dans_pays = gpd.sjoin(grille_points, carte_pays, predicate="within")
+
+# 3. Créer un masque 2D (False par défaut, True uniquement sur les terres)
+masque_terre = np.zeros(X_fin.size, dtype=bool)
+masque_terre[points_dans_pays.index] = True
+masque_terre = masque_terre.reshape(X_fin.shape)
+
+# 4. Remplacer l'extérieur des pays par NaN (sera affiché en transparent)
+Z_masque = np.where(masque_terre, Z_fin, np.nan)
+
+# 5. Tracer la carte découpée + les contours par-dessus
+fig, ax = plt.subplots(figsize=(10, 8))
+
+im = ax.pcolormesh(
+    X_fin, Y_fin, Z_masque,
+    cmap=cmap,
+    vmin=-0.5,
+    vmax=len(couleurs) - 0.5,
+    shading="auto"
+)
+
+# Tracer les frontières des pays par-dessus
+carte_pays.boundary.plot(ax=ax, color="black", linewidth=0.8)
+
+# Cadrer exactement sur les limites de votre fond de carte
+minx, miny, maxx, maxy = carte_pays.total_bounds
+ax.set_xlim(minx, maxx)
+ax.set_ylim(miny, maxy)
+
+cbar = plt.colorbar(im, ax=ax, ticks=range(len(categories)))
+cbar.ax.set_yticklabels(categories)
 plt.show()
