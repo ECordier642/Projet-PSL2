@@ -65,7 +65,7 @@ carte_pays = world[world["ADMIN"].isin(pays_cibles)]
 
 fig, ax = plt.subplots(figsize=(8, 8))
 carte_pays.plot(ax=ax, color="#e8ecef", edgecolor="black", linewidth=1)
-plt.title("Pologne, Lituanie, Slovaquie et Biélorussie")
+plt.title("Pologne, Lituanie, Slovaquie,  Biélorussie (et Ukraine)")
 plt.show()
 
 
@@ -77,7 +77,7 @@ plt.show()
 
 ax = gdf.plot(color='red')
 carte_pays.plot(ax=ax, color="#e8ecef00", edgecolor="black", linewidth=1) # couleur transparente
-plt.title("Pologne, Lituanie, Slovaquie et Biélorussie")
+plt.title("Pologne, Lituanie, Slovaquie, Biélorussie (et Ukraine)")
 plt.show()
 
 
@@ -235,7 +235,7 @@ ax.legend(
     frameon=True,
 )
 
-ax.set_title("Probabilités par cluster (k=3) - Pologne, Lituanie, Slovaquie et Biélorussie")
+ax.set_title("Probabilités par cluster (k=3) - Pologne, Lituanie, Slovaquie ,  Biélorussie (et Ukraine)")
 plt.show()
 
 # Maintenant pour K=5
@@ -278,7 +278,7 @@ bx.legend(
     frameon=True,
 )
 
-bx.set_title("Probabilités par cluster (k=5) - Pologne, Lituanie, Slovaquie et Biélorussie")
+bx.set_title("Probabilités par cluster (k=5) - Pologne, Lituanie, Slovaquie,  Biélorussie (et Ukraine)")
 plt.show()
 
 
