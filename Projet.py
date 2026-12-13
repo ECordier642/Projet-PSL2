@@ -11,6 +11,7 @@ import plotly.express as px
 import openpyxl #ouverture fichier excel
 import statistics # calc stats : moyenne ...
 import numpy as np
+from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 from scipy.interpolate import NearestNDInterpolator
 from matplotlib.colors import ListedColormap
 
@@ -45,9 +46,8 @@ gdf = gpd.GeoDataFrame(
 # Fonctionne montre l'image sur une page internet
 # mais du coup pas ce qu'il y a de pluis pratique
 
-# Afficher la carte -----
-# 1. Télécharger le fichier ZIP de Natural Earth (échelle 1:10m)
-# URL complète et exacte
+# Autre méthode :
+# Télécharger le fichier ZIP de Natural Earth (échelle 1:10m)
 parties = [
     "https:/",
     "naciscdn.org",
@@ -56,6 +56,7 @@ parties = [
     "cultural",
     "ne_10m_admin_0_countries.zip",
 ]
+# Obligé d'importer le lien url par parties pour outrepasser la sécurité de mon ordinateur
 url = "/".join(parties)
 
 urllib.request.urlretrieve(url, "pays.zip")
@@ -66,29 +67,15 @@ carte_pays = world[world["ADMIN"].isin(pays_cibles)]
 
 fig, ax = plt.subplots(figsize=(8, 8))
 carte_pays.plot(ax=ax, color="#e8ecef", edgecolor="black", linewidth=1)
-plt.title("Pologne, Lituanie, Slovaquie,  Biélorussie (et Ukraine)")
+plt.title("Pologne, Lituanie, Slovaquie,  Biélorussie et Ukraine")
 plt.show()
 
+# Faire apparaitre la position des loups sur la carte
 
-# utiliser le centre géométrique de la zone d'étude pour centrer la carte
-# minx, miny, maxx, maxy = departements_hexagone.total_bounds
-# center = [(miny + maxy) / 2, (minx + maxx) / 2]
-
-# faire apparaitre des données de ponctuelles
-
-ax = gdf.plot(color='red')
+ax = gdf.plot(color='red') # couleur des points en rouge
 carte_pays.plot(ax=ax, color="#e8ecef00", edgecolor="black", linewidth=1) # couleur transparente
 plt.title("Pologne, Lituanie, Slovaquie, Biélorussie (et Ukraine)")
 plt.show()
-
-
-# voir pour aussi mettre un camember de la probabilité d'appartenance à un cluster (pour K3 et K5)
-# mettre 1 camember par région (moyenne de proba d'appartenance à un cluster)
-# ne pas mettre la region putative breeder qui sont des loups solitaires, biaiserait les analyses
-# utiliser un fond de carte matplotlib et placer des diagrammes circulaires sur une autre carte avec Geopanda
-# combiner les deux
-
-
 
 #Afficher des ligne ou colonnes du tableau pour selectionner ----
 
@@ -125,7 +112,6 @@ mean_Wpl_c3_k3 = statistics.mean (Wpl_li.iloc [ : , 34])
 
 print("mean_Wpl pour cluster 1, 2, 3 respectivement dans le cas où k=3 : ", mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3 )
 ## test pour piechart ----
-import matplotlib.pyplot as plt 
 print("avant le piechart")
 labels_cluster_k3 = ["cluster1_k3" , "cluster2_k3" , "cluster3_k3"]
 values_cluster_k3 = [Wpl_li.iloc [ 2 , 32:35 ]]
@@ -156,8 +142,10 @@ plt.pie (x = (mean_Wpl_c1_k5, mean_Wpl_c2_k5, mean_Wpl_c3_k5, mean_Wpl_c4_k5, me
 plt.title ("Pie chart des probabilités par cluster pour k=5, Region WPL I")
 plt.show()
 
-from mpl_toolkits.axes_grid1.inset_locator import inset_axes
-
+# Ensuite on veut faire une carte avec l'appartenance moyenne par régions
+# On représentera les appartenances moyennes par région avec un pie chart
+# On doit d'abord faire un tableau avec les génotypes moyens les plus probable par région et les coordonnées moyennes de chaque individus
+# On pourrait faire comme avant et décider de le faire à la main mais on a choisi de le faire grâce à une boucle pour gagner du temps
 print("TEST MOYENNE GENOTYPES PAR REGION")
 zone = []
 # Faire les autres moyennes par régions
@@ -179,32 +167,17 @@ for i in df_wolf_microsat ['region'].unique():
   })
 df_zone = pd.DataFrame(zone)
 print(df_zone)
-# 1. Préparer la figure et l'axe principal de la carte
+# Figure et axe principal de la carte
 fig, ax = plt.subplots(figsize=(10, 10))
 
-# Tracer le fond de carte (Pologne, Lituanie, Slovaquie, Biélorussie)
+# Fond de carte
 carte_pays.plot(ax=ax, color="#f4f4f4", edgecolor="black", linewidth=1)
-
-# 2. Vos données : coordonnées (x, y) et proportions pour chaque région
-# Remplacez x et y par les coordonnées exactes de vos régions (dans le même CRS que carte_pays)
-# regions_data = [
-#     { 
-#        for j in len(df_zone) :
-#         "nom": df_zone.iloc[j,1],
-#         "x": df_zone.iloc[j,5],  # Longitude (ou coordonnée X)
-#         "y": df_zone.iloc[j,6],  # Latitude (ou coordonnée Y)
-#         "valeurs": [
-#             df_zone.iloc[j,2],
-#             df_zone.iloc[j,3],
-#             df_zone.iloc[j,4],
-#         ],
-#     }
-# ]
 
 # Couleurs fixes pour que tous les camemberts partagent la même légende
 couleurs = ["#1f77b4", "#ff7f0e", "#2ca02c"]
 
-# 3. Boucle pour dessiner chaque pie chart sur la carte
+# Boucle pour dessiner chaque pie chart sur la carte
+print("zone selectionnees pour carto",df_zone.iloc[:11,0]) # vérifier qu'on exclue bien les putative disperseurs
 for idx,reg in df_zone.iloc[:11,:].iterrows(): # on ne veut pas prendre le diagramme des putative disperseurs
   # Créer un mini-cadre (0.8 pouce x 0.8 pouce) centré sur (x, y)
   ax_pie = inset_axes(
@@ -227,7 +200,7 @@ for idx,reg in df_zone.iloc[:11,:].iterrows(): # on ne veut pas prendre le diagr
       },  # Bordure blanche pour la lisibilité
   )
 
-# 4. Ajouter une légende globale (en utilisant les parts du dernier camembert tracé)
+# Ajouter une légende en utilisant les parts du dernier camembert tracé
 ax.legend(
     wedges,
     labels_cluster_k3,
@@ -236,7 +209,7 @@ ax.legend(
     frameon=True,
 )
 
-ax.set_title("Probabilités par cluster (k=3) - Pologne, Lituanie, Slovaquie ,  Biélorussie (et Ukraine)")
+ax.set_title("Probabilités par cluster (k=3) - Pologne, Lituanie, Slovaquie ,  Biélorussie et Ukraine")
 plt.show()
 
 # Maintenant pour K=5
@@ -247,10 +220,8 @@ bx.set_ylim(ax.get_ylim())
 
 couleurs_k5 = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd"]
 
-# 3. Boucle pour dessiner chaque pie chart sur la carte
-print("zone selectionnees pour carto",df_zone.iloc[:11,0]) # vérifier qu'on exclue bien les putative breeders
+# Boucle pour dessiner chaque pie chart sur la carte
 for idx, reg in df_zone.iloc[:11,:].iterrows():
-  # Créer un mini-cadre (0.8 pouce x 0.8 pouce) centré sur (x, y)
   bx_pie = inset_axes(
       bx,
       width=0.8,
@@ -261,7 +232,6 @@ for idx, reg in df_zone.iloc[:11,:].iterrows():
       borderpad=0,
   )
 
-  # Dessiner le pie chart dans ce mini-cadre
   wedges, _ = bx_pie.pie(
       reg[["mean_region_c1_k5","mean_region_c2_k5","mean_region_c3_k5","mean_region_c4_k5","mean_region_c5_k5"]],
       colors=couleurs_k5,
@@ -270,7 +240,7 @@ for idx, reg in df_zone.iloc[:11,:].iterrows():
           "linewidth": 0.5,
       },  # Bordure blanche pour la lisibilité
   )
-# 4. Ajouter une légende globale (en utilisant les parts du dernier camembert tracé)
+
 bx.legend(
     wedges,
     labels_cluster_k5,
@@ -278,7 +248,6 @@ bx.legend(
     loc="lower left",
     frameon=True,
 )
-
 bx.set_title("Probabilités par cluster (k=5) - Pologne, Lituanie, Slovaquie,  Biélorussie (et Ukraine)")
 plt.show()
 
@@ -360,29 +329,14 @@ print (df_wolf_microsat['region'])
 
 ### PARTIE INTERPOLATION
 from scipy.interpolate import interp2d
-# matrice de X et y avec la valeur l'appartenance au cluster la plus probable
-# première technique que j'ai vu : faire une matrice avec x et y en ligne et colonnes
-# Le gars qui a fait sa matrcie montre des valeurs qui sont croissantes, peut être que c'est important
-# Ensuite on fait interp2d(x,y,kind = 'type d interpolation ici jesaispas', fill_value = si on est en dehors des zones de prédictions)
-# Ensuite on peut écrire f(x,y) où f contient la fonction interpolate tout remplie pour avoir les valeurs qu'on veut
-# Aussi pour chaque point x,y on a qu'une valeur ça voudrait dire qu'on devrait ne garder que la proba la plus haute pour chaque individus
-
-# deuxième technique : 
-# # package SciPy
-# créer un espace linéaire x et un autre y
-# et ensuite créer une grille basée sur ces axes
-# fonction interpolate.griddate((x_flat,y_flat),z_flat,(espacelin_x,espacelin_y),method=linear)
-# z_flat correspondrait dans notre cas à l'appartenance à un groupe c1, c2 ou c3
-
-# Ces technique là c'est pour des variables z quantitatives nous on a une variable catégorielle
-
+# Comme pour les carto précédentes on ne veut pas prendre les putatives disperseurs
 sansputative = df_wolf_microsat[df_wolf_microsat['region'] != "putative disperser"]
 print("colonnes de proba")
 print(sansputative.iloc[:, 32:35])
 # ensuite créer une colonne qui ne comprend que la valeur catégorielle la plus probable d'appartenance à un groupe
 val = sansputative.iloc[:, 32:35].idxmax(axis=1)
 
-# ensuite associer le vecteur val au tableau
+# associer le vecteur val au tableau
 sansputative["val"] = val
 print(sansputative)
 
@@ -395,35 +349,34 @@ positions_genotype = gpd.GeoDataFrame(
 couleurs = ["#1f77b4", "#ff7f0e", "#2ca02c"]
 cmap = ListedColormap(couleurs)
 
-# 3. Tracé du fond de carte en premier
+# Fond de carte
 fig, ax = plt.subplots(figsize=(10, 8))
 carte_pays.plot(
     ax=ax,
-    color="#e8ecef",      # Fond gris très clair (ou "none" pour transparent)
+    color="#e8ecef",
     edgecolor="black",
     linewidth=1
 )
 
-# 4. Tracé des points par génotype par-dessus
+# Points par génotype par-dessus
 positions_genotype.plot(
     ax=ax,
-    column="val",         # Remplacez "val" par le nom de la colonne contenant le génotype
-    cmap=cmap,            # Votre palette de 3 couleurs
-    categorical=True,     # Indique qu'il s'agit de catégories (génotypes) et non de nombres
-    legend=True,          # Affiche automatiquement la légende des génotypes
-    markersize=25,        # Taille des points
-    alpha=0.8             # Légère transparence pour voir les points qui se chevauchent
+    column="val",         
+    cmap=cmap,           
+    categorical=True,    
+    legend=True,          
+    markersize=25,        
+    alpha=0.8             # transparence pour voir les points qui se chevauchent
 )
 
-plt.title("Pologne, Lituanie, Slovaquie et Biélorussie")
+plt.title("Pologne, Lituanie, Slovaquie, Biélorussie et Ukraine")
 plt.show()
 
-# maintenant créer une matrice avec x et y
-
-# 1. Garder toutes les lignes valides sans aucun regroupement
+# Maintenant créer une matrice avec x et y
+# Garder toutes les lignes valides sans aucun regroupement
 df_complet = sansputative.dropna(subset=["coord_x1", "coord_y1", "val"]).copy()
 
-# 2. Ajouter un micro-décalage uniquement aux points en doublon pour éviter l'écrasement
+# Ajouter un micro-décalage uniquement aux points en doublon pour éviter l'écrasement
 doublons = df_complet.duplicated(subset=["coord_x1", "coord_y1"], keep=False)
 echelle_x = (df_complet["coord_x1"].max() - df_complet["coord_x1"].min()) * 0.002
 echelle_y = (df_complet["coord_y1"].max() - df_complet["coord_y1"].min()) * 0.002
@@ -432,22 +385,21 @@ np.random.seed(42)  # Pour garder toujours le même rendu
 df_complet.loc[doublons, "coord_x1"] += np.random.uniform(-echelle_x, echelle_x, doublons.sum())
 df_complet.loc[doublons, "coord_y1"] += np.random.uniform(-echelle_y, echelle_y, doublons.sum())
 
-# 3. Extraire directement tous les points
+# Extraire tous les points
 points_connus = df_complet[["coord_x1", "coord_y1"]].to_numpy(dtype=float)
 categories, codes_connus = np.unique(df_complet["val"], return_inverse=True)
 
-# 4. Créer la grille fine sur toute la zone d'étude
+# Créer une grille fine sur toute la zone d'étude
 resolution = 500
 x_grille = np.linspace(points_connus[:, 0].min(), points_connus[:, 0].max(), resolution)
 y_grille = np.linspace(points_connus[:, 1].min(), points_connus[:, 1].max(), resolution)
 X_fin, Y_fin = np.meshgrid(x_grille, y_grille)
 
-# 5. Interpoler et tracer
+# Interpoler et tracer
 interpolateur = NearestNDInterpolator(points_connus, codes_connus)
 Z_fin = interpolateur(X_fin, Y_fin)
 
 fig, ax = plt.subplots(figsize=(8, 6))
-
 carte_pays.plot(ax=ax, color="#f4f4f4", edgecolor="black", linewidth=1)
 cmap = ListedColormap(couleurs)
 
@@ -456,18 +408,18 @@ grille_points = gpd.GeoDataFrame(
     crs=carte_pays.crs  # Même système de coordonnées que votre carte
 )
 
-# 2. Identifier uniquement les points situés à l'intérieur de vos pays
+# Mettre uniquement les points situés à l'intérieur des pays
 points_dans_pays = gpd.sjoin(grille_points, carte_pays, predicate="within")
 
-# 3. Créer un masque 2D (False par défaut, True uniquement sur les terres)
+# Créer un masque 2D
 masque_terre = np.zeros(X_fin.size, dtype=bool)
 masque_terre[points_dans_pays.index] = True
 masque_terre = masque_terre.reshape(X_fin.shape)
 
-# 4. Remplacer l'extérieur des pays par NaN (sera affiché en transparent)
+# Remplacer l'extérieur des pays par NaN (sera affiché en transparent)
 Z_masque = np.where(masque_terre, Z_fin, np.nan)
 
-# 5. Tracer la carte découpée + les contours par-dessus
+# Tracer la carte découpée + les contours par-dessus
 fig, ax = plt.subplots(figsize=(10, 8))
 
 im = ax.pcolormesh(
