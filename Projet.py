@@ -1,8 +1,13 @@
-# 0 - Preparation espace de travail ----
-# Packages ----
-### pip install pandas
-### pip install geopandas
+# Projet PSL2 Anaëlle BARON Emilie CORDIER - M2 MODE
+# Ce travail a été réalisé grâce à un tableau (Szewczyk & Mylajek, 2019) issu d'une étude sur la genetique des populations des loups (Szewczyk et al., 2019)
+# Les données génotypique des loups ont été récupérés sur des loups mort (issus braconnage ou d'un accident routier) ou alors sur des déjections d'individus (urine, matières fécales, poils, sang)
+# Parmis les individus échantillonnés certians ont été qualifiés de putative disperseur car ils n'apprtiennt pas à une meute dans une région spécifique
+# Ils correspondent à des loups solitaires
+# L'outgroup chien a été utilisé pour permettre une sépartion
+# Les génotypes d'humains et de chiens ont été supprimés
 
+#  0 - Preparation espace de travail ----
+# Packages ----
 import pandas as pd
 import geopandas as gpd #cartographie
 import matplotlib.pyplot as plt #"graphes"
@@ -69,8 +74,21 @@ plt.show()
 # Faire apparaitre la position des loups sur la carte
 ax = gdf.plot(color='red') # couleur des points en rouge
 carte_pays.plot(ax=ax, color="#e8ecef00", edgecolor="black", linewidth=1) # couleur de la carte transparente
-plt.title("Pologne, Lituanie, Slovaquie, Biélorussie et Ukraine")
+plt.title("Position des loups échantillonnés")
 plt.show()
+
+
+#resume du dataset
+# res = df_wolf_microsat.describe (include = 'object')#resume global des var categorielles + num
+res = df_wolf_microsat['region'].value_counts #nombre de lignes pour chaque region
+print(res)
+res2 = df_wolf_microsat.astype ('object').describe
+print(res2)
+
+print ("                    ")
+print ("liste des regions") 
+print (df_wolf_microsat['region'])
+#WPL I, WPL II, NWPL, VRV, CentrPL, NEPL I, NEPL II, LT, BY-UA, SEPL, CarpMTS, putative disperser
 
 #Afficher des ligne ou colonnes du tableau pour selectionner ----
 # Filtrer les lignes ou region = WPL I
@@ -79,8 +97,9 @@ print(Wpl_li) # afficher le nouveau df pour verifier
 #voir le masque boolean
 print ("masque booleen") 
 print (df_wolf_microsat ['region'] == "WPL I") # affiche vrai ou faux sur la region, sur le df initial
-print ("tentative indexation")
 
+description_WPL = Wpl_li.describe()
+print("description_WPL",  description_WPL)#valeurs moyenne des proba cluster correspond bien a ce qu'on a calcule precedemment
 #Moyenne pour REGION WPL I 
 print ("                        ")
 print (" Cas où k=3") # k=3 correspond a une separation de l'ensemble des genotypes de la pop en 3 clusters
@@ -134,9 +153,21 @@ plt.pie (x = (mean_Wpl_c1_k5, mean_Wpl_c2_k5, mean_Wpl_c3_k5, mean_Wpl_c4_k5, me
 plt.title ("Pie chart des probabilités par cluster pour k=5, Region WPL I") # ajout titre
 plt.show() # afficher le diagramme
 
+###On verifie que les colonnes (numeros selectionnes) correspondent bien aux proba pour 5 cluster
+print ("                ")
+print ("crochets doubles")
+print( Wpl_li.iloc [[ 35]] )#indexe la 35e ligne
+print ("                ")
+print ("crochets simples")
+print( Wpl_li.iloc [: , 35] )#indexe la 35e colonne
+print (Wpl_li.loc[:, 'cluster1_k5']) #indexe la colonne "cluster1_k5"
+print ("Colonne 39 = cluster 5 pour k = 5")
+print( Wpl_li.iloc [: , 39] )#indexe la 35e colonne
+print (Wpl_li.loc[:, 'cluster5_k5']) #indexe la colonne "cluster1_k5"
+
 # Ensuite on veut faire une carte avec l'appartenance moyenne par régions
 # On représentera les appartenances moyennes par région avec un pie chart
-# On doit d'abord faire un tableau avec les génotypes moyens les plus probable par région et les coordonnées moyennes de chaque individus
+# On doit d'abord faire un tableau avec les génotypes moyens les plus probable par région et les coordonnées moyennes de chaque individu
 # On pourrait faire comme avant et décider de le faire à la main mais on a choisi de le faire grâce à une boucle pour gagner du temps
 print("TEST MOYENNE GENOTYPES PAR REGION")
 zone = [] # création du vecteur dans lequel on va stocker les valeurs issues de la boucle
@@ -246,85 +277,10 @@ bx.set_title("Probabilités par cluster (k=5) - Pologne, Lituanie, Slovaquie,  B
 plt.show()
 
 
-###On verifie que les colonnes (numeros selectionnes) correspondent bien aux proba pour 5 cluster
-print ("test du commit cammenbert")
-print ("                ")
-print ("crochets doubles")
-print( Wpl_li.iloc [[ 35]] )#indexe la 35e ligne
-print ("                ")
-print ("crochets simples")
-print( Wpl_li.iloc [: , 35] )#indexe la 35e colonne
-print (Wpl_li.loc[:, 'cluster1_k5']) #indexe la colonne "cluster1_k5"
-print ("Colonne 39 = cluster 5 pour k = 5")
-print( Wpl_li.iloc [: , 39] )#indexe la 35e colonne
-print (Wpl_li.loc[:, 'cluster5_k5']) #indexe la colonne "cluster1_k5"
-
-##REGION
-# Filtrer les lignes ou region = WPL I
-# Wpl_li = df_wolf_microsat [ df_wolf_microsat ['region'] == "WPL I"]
-# print(Wpl_li)
-# #voir le masque boolean
-# print ("masque booleen") 
-# print (df_wolf_microsat ['region'] == "WPL I")
-# print ("tentative indexation")
-
-#resume du dataset
-# res = df_wolf_microsat.describe (include = 'object')#resume global des var categorielles + num
-res = df_wolf_microsat['region'].value_counts #nombre de lignes pour chaque region
-print(res)
-res2 = df_wolf_microsat.astype ('object').describe
-print(res2)
-
-print("                 ")
-description_WPL = Wpl_li.describe()
-print("description_WPL",  description_WPL)#valeurs moyenne des proba cluster correspond bien a ce qu'on a calcule precedemment
-print ("                    ")
-print ("liste des regions") 
-#WPL I, WPL II, NWPL, VRV, CentrPL, NEPL I, NEPL II, LT, BY-UA, SEPL, CarpMTS, putative disperser
-
-
-
-
-print (df_wolf_microsat['region'])
-
-
-##################################################################
-######EN COURS : FAIRE LES PIECHART DES REGIONS SUIVANTES
-# #Moyenne pour REGION WPL II # WPL II
-# Wpl2_li = df_wolf_microsat [ df_wolf_microsat ['region'] == "WPL II"]
-# print(Wpl_li2)
-# #voir le masque boolean
-# print ("masque booleen") 
-# print (df_wolf_microsat ['region'] == "WPL I")
-# print ("                        ")
-# print (" Cas où k=3")
-# print(Wpl_li.iloc[ : , 31])#colonne de la region
-# print (Wpl_li.iloc [ : , 32:35]) # colonnes de la proba du cluster pour k = 3 (toutes lignes)
-# print (Wpl_li.iloc [1:2 , 32:35 ]) # col proba cluster k3 (ligne1)
-# print("test !!")
-
-# ## calculer la moyenne des proba de cluster dans chaque region
-# mean_Wpl_c1_k3 = statistics.mean (Wpl_li.iloc [ : , 32])
-# # statistics.mean (Wpl_li.iloc['cluster1_k3'])
-# print ("mean_Wpl_c1_k3 = ", mean_Wpl_c1_k3 )
-# mean_Wpl_c2_k3 = statistics.mean (Wpl_li.iloc [ : , 33])
-# mean_Wpl_c3_k3 = statistics.mean (Wpl_li.iloc [ : , 34])
-
-# print("mean_Wpl pour cluster 1, 2, 3 respectivement dans le cas où k=3 : ", mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3 )
-# ## test pour piechart ----
-# import matplotlib.pyplot as plt 
-# print("avant le piechart")
-# labels_cluster = ["cluster1_k3" , "cluster2_k3" , "cluster3_k3"]
-# values_cluster = [Wpl_li.iloc [ 2 , 32:35 ]]
-# print (labels_cluster, values_cluster)
-# plt.pie (x = (mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3), labels = labels_cluster)
-# plt.title ("Pie chart des probabilités par cluster pour k=3, Region WPL I")
-# plt.show()
-
 ### PARTIE INTERPOLATION
-from scipy.interpolate import interp2d
 # Comme pour les carto précédentes on ne veut pas prendre les putatives disperseurs
-sansputative = df_wolf_microsat[df_wolf_microsat['region'] != "putative disperser"]
+# Dans notre cas on utilisera la méthode d'interpolation des nearest neighboors
+sansputative = df_wolf_microsat[df_wolf_microsat['region'] != "putative disperser"] # enleve les disperseurs
 print("colonnes de proba")
 print(sansputative.iloc[:, 32:35])
 # ensuite créer une colonne qui ne comprend que la valeur catégorielle la plus probable d'appartenance à un groupe
@@ -337,11 +293,11 @@ print(sansputative)
 # Faire un graph pour visualiser la position des loups selon leur genotype
 positions_genotype = gpd.GeoDataFrame(
      sansputative,
-     geometry=gpd.points_from_xy(sansputative["coord_x1"], sansputative["coord_y1"]),
+     geometry=gpd.points_from_xy(sansputative["coord_x1"], sansputative["coord_y1"]), # recupere les positions des loups
      crs="EPSG:3035",  # Système géodésique ETRS89-LAEA
 )
-couleurs = ["#1f77b4", "#ff7f0e", "#2ca02c"]
-cmap = ListedColormap(couleurs)
+couleurs = ["#1f77b4", "#ff7f0e", "#2ca02c"] # vecteur couleur, meme que tout à l heure
+cmap = ListedColormap(couleurs) # cree une palette de couleur à partir d une liste 
 
 # Fond de carte
 fig, ax = plt.subplots(figsize=(10, 8))
@@ -355,20 +311,20 @@ carte_pays.plot(
 # Points par génotype par-dessus
 positions_genotype.plot(
     ax=ax,
-    column="val",         
+    column="val", # genotype le plus probable pour chaque individu        
     cmap=cmap,           
     categorical=True,    
     legend=True,          
     markersize=25,        
-    alpha=0.8             # transparence pour voir les points qui se chevauchent
+    alpha=0.8 # transparence pour voir les points qui se chevauchent
 )
 
-plt.title("Pologne, Lituanie, Slovaquie, Biélorussie et Ukraine")
+plt.title("Probabilité d'appartenance à un cluster la plus élevée pour chaque individu")
 plt.show()
 
 # Maintenant créer une matrice avec x et y
 # Garder toutes les lignes valides sans aucun regroupement
-df_complet = sansputative.dropna(subset=["coord_x1", "coord_y1", "val"]).copy()
+df_complet = sansputative.dropna(subset=["coord_x1", "coord_y1", "val"]).copy() # enleve les valeurs manquante, garde les valeurs en double
 
 # Ajouter un micro-décalage uniquement aux points en doublon pour éviter l'écrasement
 doublons = df_complet.duplicated(subset=["coord_x1", "coord_y1"], keep=False)
@@ -376,7 +332,7 @@ echelle_x = (df_complet["coord_x1"].max() - df_complet["coord_x1"].min()) * 0.00
 echelle_y = (df_complet["coord_y1"].max() - df_complet["coord_y1"].min()) * 0.002
 
 np.random.seed(42)  # Pour garder toujours le même rendu
-df_complet.loc[doublons, "coord_x1"] += np.random.uniform(-echelle_x, echelle_x, doublons.sum())
+df_complet.loc[doublons, "coord_x1"] += np.random.uniform(-echelle_x, echelle_x, doublons.sum()) # ajoute valeur aleatoire aux coordonnees qui sont en doublon
 df_complet.loc[doublons, "coord_y1"] += np.random.uniform(-echelle_y, echelle_y, doublons.sum())
 
 # Extraire tous les points
@@ -387,31 +343,31 @@ categories, codes_connus = np.unique(df_complet["val"], return_inverse=True)
 resolution = 500
 x_grille = np.linspace(points_connus[:, 0].min(), points_connus[:, 0].max(), resolution)
 y_grille = np.linspace(points_connus[:, 1].min(), points_connus[:, 1].max(), resolution)
-X_fin, Y_fin = np.meshgrid(x_grille, y_grille)
+X_fin, Y_fin = np.meshgrid(x_grille, y_grille) # prend toute la zone d etude
 
 # Interpoler et tracer
 interpolateur = NearestNDInterpolator(points_connus, codes_connus)
-Z_fin = interpolateur(X_fin, Y_fin)
+Z_fin = interpolateur(X_fin, Y_fin) # interpole sur toute la zone d etude
 
 fig, ax = plt.subplots(figsize=(8, 6))
 carte_pays.plot(ax=ax, color="#f4f4f4", edgecolor="black", linewidth=1)
 cmap = ListedColormap(couleurs)
 
 grille_points = gpd.GeoDataFrame(
-    geometry=gpd.points_from_xy(X_fin.ravel(), Y_fin.ravel()),
+    geometry=gpd.points_from_xy(X_fin.ravel(), Y_fin.ravel()), # passer d un tableau mutlidimentionnel à unidimentionnel
     crs=carte_pays.crs  # Même système de coordonnées que votre carte
 )
 
 # Mettre uniquement les points situés à l'intérieur des pays
-points_dans_pays = gpd.sjoin(grille_points, carte_pays, predicate="within")
+points_dans_pays = gpd.sjoin(grille_points, carte_pays, predicate="within") # garde que les points de la grille à l interieur de carte_pays
 
 # Créer un masque 2D
-masque_terre = np.zeros(X_fin.size, dtype=bool)
-masque_terre[points_dans_pays.index] = True
-masque_terre = masque_terre.reshape(X_fin.shape)
+masque_terre = np.zeros(X_fin.size, dtype=bool) # tableau remplie de zero ici defini comme booleen
+masque_terre[points_dans_pays.index] = True # change les falses en true pour les points qui nous interessent
+masque_terre = masque_terre.reshape(X_fin.shape) # change la forme d un tableau sans modifier les donnees
 
 # Remplacer l'extérieur des pays par NaN (sera affiché en transparent)
-Z_masque = np.where(masque_terre, Z_fin, np.nan)
+Z_masque = np.where(masque_terre, Z_fin, np.nan) # si Z_fin est à l interieur de masque terre il est conserve sinon il est transforme en NA
 
 # Tracer la carte découpée + les contours par-dessus
 fig, ax = plt.subplots(figsize=(10, 8))
@@ -419,9 +375,6 @@ fig, ax = plt.subplots(figsize=(10, 8))
 im = ax.pcolormesh(
     X_fin, Y_fin, Z_masque,
     cmap=cmap,
-    vmin=-0.5,
-    vmax=len(couleurs) - 0.5,
-    shading="auto"
 )
 
 # Tracer les frontières des pays par-dessus
@@ -434,4 +387,5 @@ ax.set_ylim(miny, maxy)
 
 cbar = plt.colorbar(im, ax=ax, ticks=range(len(categories)))
 cbar.ax.set_yticklabels(categories)
+plt.title("Interpolation de la probabilité d'appartenir à chaque cluster pour k = 3")
 plt.show()
