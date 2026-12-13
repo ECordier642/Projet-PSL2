@@ -91,7 +91,6 @@ print ("                ")
 
 ## calculer la moyenne des proba de cluster dans chaque region
 mean_Wpl_c1_k3 = statistics.mean (Wpl_li.iloc [ : , 32]) # proba que l'ind soit dans le cluster 1 (pour k = 3)(indexer avec numero de colonne)
-statistics.mean (Wpl_li.iloc[ : , 'cluster1_k3']) # idem en indexant avec le nom de la colonne : meme resultat
 print ("mean_Wpl_c1_k3 = ", mean_Wpl_c1_k3 )
 mean_Wpl_c2_k3 = statistics.mean (Wpl_li.iloc [ : , 33]) # proba cluster 2
 mean_Wpl_c3_k3 = statistics.mean (Wpl_li.iloc [ : , 34]) # proba cluster 3 
@@ -99,10 +98,10 @@ print("mean_Wpl pour cluster 1, 2, 3 respectivement dans le cas où k=3 : ", mea
 
 ## test pour piechart ----
 print("avant le piechart")
-labels_cluster_k3 = ["cluster1_k3" , "cluster2_k3" , "cluster3_k3"] # creee un vecteur pour les etiquettes du diagramme circulaire/cammembert
+labels_cluster_k3_wpl1 = ["cluster1_k3" , "cluster2_k3" , "cluster3_k3"] # creee un vecteur pour les etiquettes du diagramme circulaire/cammembert
 # values_cluster_k3 = [Wpl_li.iloc [ 2 , 32:35 ]]
 # print (labels_cluster_k3, values_cluster_k3)
-plt.pie (x = (mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3), labels = labels_cluster_k3) # creer le diagramme circulaire
+plt.pie (x = (mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3), labels = labels_cluster_k3_wpl1) # creer le diagramme circulaire
 plt.title ("Pie chart des probabilités par cluster pour k=3, Region WPL I") #v ajoute un titre au diagramme
 plt.show() # affiche le diagramme
 
@@ -130,8 +129,8 @@ mean_Wpl_c5_k5 = statistics.mean (Wpl_li.iloc [ : , 39]) # cluster 5
 
 print("mean_Wpl pour cluster 1, 2, 3, 4, 5, respectivement dans le cas où k=5 : ", mean_Wpl_c1_k5, mean_Wpl_c2_k5, mean_Wpl_c3_k5, mean_Wpl_c4_k5, mean_Wpl_c4_k5 ) # afficher les valeurs moyennes pour les 5 clusters
 print("avant le piechart")
-labels_cluster_k5 = ["cluster1_k5" , "cluster2_k5" , "cluster3_k5", "cluster4_k5", "cluster5_k5" ]
-plt.pie (x = (mean_Wpl_c1_k5, mean_Wpl_c2_k5, mean_Wpl_c3_k5, mean_Wpl_c4_k5, mean_Wpl_c4_k5), labels = labels_cluster_k5) # creer le diagramme circulaire 
+labels_cluster_k5_wpl = ["cluster1_k5" , "cluster2_k5" , "cluster3_k5", "cluster4_k5", "cluster5_k5" ]
+plt.pie (x = (mean_Wpl_c1_k5, mean_Wpl_c2_k5, mean_Wpl_c3_k5, mean_Wpl_c4_k5, mean_Wpl_c4_k5), labels = labels_cluster_k5_wpl) # creer le diagramme circulaire 
 plt.title ("Pie chart des probabilités par cluster pour k=5, Region WPL I") # ajout titre
 plt.show() # afficher le diagramme
 
@@ -170,6 +169,8 @@ carte_pays.plot(ax=ax, color="#f4f4f4", edgecolor="black", linewidth=1)
 # Couleurs fixes pour que tous les camemberts partagent la même légende
 couleurs = ["#1f77b4", "#ff7f0e", "#2ca02c"]
 
+labels_cluster_k3 = ["cluster1_k3" , "cluster2_k3" , "cluster3_k3"]
+labels_cluster_k5 = ["cluster1_k5" , "cluster2_k5" , "cluster3_k5", "cluster4_k5", "cluster5_k5" ]
 # Boucle pour dessiner chaque pie chart sur la carte
 print("zone selectionnees pour carto",df_zone.iloc[:11,0]) # vérifier qu'on exclue bien les putative disperseurs
 for idx,reg in df_zone.iloc[:11,:].iterrows(): # on ne veut pas prendre le diagramme des putative disperseurs, iterrows permet d'accéder aux colonnes via reg
@@ -179,7 +180,7 @@ for idx,reg in df_zone.iloc[:11,:].iterrows(): # on ne veut pas prendre le diagr
       width=0.8,
       height=0.8,
       loc="center",
-      bbox_to_anchor=(reg.iloc[4], reg.iloc[5]),
+      bbox_to_anchor=(reg.iloc[4], reg.iloc[5]), # Donne la position sur laquelle on veut créer le graph
       bbox_transform=ax.transData,  # Aligne la position sur les coordonnées de la carte
       borderpad=0,
   )
@@ -187,20 +188,20 @@ for idx,reg in df_zone.iloc[:11,:].iterrows(): # on ne veut pas prendre le diagr
   # Dessiner le pie chart dans ce mini-cadre
   wedges, _ = ax_pie.pie(
       reg[["mean_region_c1_k3","mean_region_c2_k3","mean_region_c3_k3"]],
-      colors=couleurs,
+      colors=couleurs, # récupère le vecteur couleur où on a du bleu, du orange egt du vert
       wedgeprops={
-          "edgecolor": "white",
-          "linewidth": 0.5,
-      },  # Bordure blanche pour la lisibilité
+          "edgecolor": "white", # couleur des bordures, blanc car plus lisible
+          "linewidth": 0.5, # épaisseur de la ligne
+      },
   )
 
 # Ajouter une légende en utilisant les parts du dernier camembert tracé
 ax.legend(
-    wedges,
+    wedges, # pie chart cree precedemment
     labels_cluster_k3,
     title="Clusters (k=3)",
     loc="lower left",
-    frameon=True,
+    frameon=True, # cadre legende
 )
 
 ax.set_title("Probabilités par cluster (k=3) - Pologne, Lituanie, Slovaquie ,  Biélorussie et Ukraine")
@@ -225,14 +226,13 @@ for idx, reg in df_zone.iloc[:11,:].iterrows():
       bbox_transform=bx.transData,  # Aligne la position sur les coordonnées de la carte
       borderpad=0,
   )
-
-  wedges, _ = bx_pie.pie(
+  wedges  , _ = bx_pie.pie(
       reg[["mean_region_c1_k5","mean_region_c2_k5","mean_region_c3_k5","mean_region_c4_k5","mean_region_c5_k5"]],
       colors=couleurs_k5,
       wedgeprops={
           "edgecolor": "white",
           "linewidth": 0.5,
-      },  # Bordure blanche pour la lisibilité
+      },
   )
 
 bx.legend(
