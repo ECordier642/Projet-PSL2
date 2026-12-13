@@ -6,35 +6,31 @@
 import pandas as pd
 import geopandas as gpd #cartographie
 import matplotlib.pyplot as plt #"graphes"
-import urllib.request
-import plotly.express as px
+import urllib.request # pour ouvir des pages internets
+#import plotly.express as px # permet de faire de graphiques mais ouvre dans une fenêtre internet => non retenu pour la suite du projet
 import openpyxl #ouverture fichier excel
 import statistics # calc stats : moyenne ...
 import numpy as np
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
-from scipy.interpolate import NearestNDInterpolator
-from matplotlib.colors import ListedColormap
+from scipy.interpolate import NearestNDInterpolator # permet de faire l'interplation
+from matplotlib.colors import ListedColormap # 
 
 # Import dataset : fichier excel 
 df_wolf_microsat = pd.read_excel("wolf_microsatellite_genotypes_CentralEurope(1).xlsx",sheet_name="wolves_CentralEurope", header = [0])
-pd.set_option('display.max_columns', None)
 print(df_wolf_microsat.head(5)) # print obligatoire pour afficher les résultats
 # Nb : python ne comprend pas les cellules fusionnees; elles ont ete defusionnees manuellement sur excel en amont
-print(df_wolf_microsat.iloc[:,:].dtypes)
+print(df_wolf_microsat.iloc[:,:].dtypes) # permet de donner la classe de chaque colonne
 
 pd.set_option('display.max_columns', None)
-print(df_wolf_microsat.head(5))
+# cree dataframe qui contient des objets geographiques
 gdf = gpd.GeoDataFrame(
      df_wolf_microsat,
-     geometry=gpd.points_from_xy(df_wolf_microsat["coord_x1"], df_wolf_microsat["coord_y1"]),
-     crs="EPSG:3035",  # Système géodésique ETRS89-LAEA
+     geometry=gpd.points_from_xy(df_wolf_microsat["coord_x1"], df_wolf_microsat["coord_y1"]), # récupère les coordonnées des individus
+     crs="EPSG:3035",  # Système géodésique ETRS89-LAEA (correspondant à l'Europe)
 )
 
-
 # il faudrait récupérer les limites de la zone d'étude
-# import plotly.express as px
-
-# pays = ["Poland", "Lithuania", "Slovakia", "Belarus"]
+# pays = ["Poland", "Lithuania", "Slovakia", "Belarus", "Ukraine"]
 # fig = px.choropleth(
 #     locations=pays,
 #     locationmode="country names",
@@ -43,11 +39,10 @@ gdf = gpd.GeoDataFrame(
 # )
 # fig.update_geos(fitbounds="locations", visible=False)
 # fig.show()
-# Fonctionne montre l'image sur une page internet
-# mais du coup pas ce qu'il y a de pluis pratique
+# Fonctionne montre l'image sur une page internet mais du coup pas ce qu'il y a de pluis pratique
 
-# Autre méthode :
-# Télécharger le fichier ZIP de Natural Earth (échelle 1:10m)
+# Autre méthode (retenue):
+# Télécharger le fichier ZIP de Natural Earth
 parties = [
     "https:/",
     "naciscdn.org",
@@ -57,104 +52,102 @@ parties = [
     "ne_10m_admin_0_countries.zip",
 ]
 # Obligé d'importer le lien url par parties pour outrepasser la sécurité de mon ordinateur
-url = "/".join(parties)
+url = "/".join(parties) # met un / entre chaque parties
 
-urllib.request.urlretrieve(url, "pays.zip")
+urllib.request.urlretrieve(url, "pays.zip") # pour ouvrir une page internet et enregistrer en local la page dans pay.zip
 
-world = gpd.read_file("pays.zip")
-pays_cibles = ["Poland", "Lithuania", "Slovakia", "Belarus", "Ukraine"]
-carte_pays = world[world["ADMIN"].isin(pays_cibles)]
+world = gpd.read_file("pays.zip") # récupérer la carte du monde
+pays_cibles = ["Poland", "Lithuania", "Slovakia", "Belarus", "Ukraine"] # sélectionner les pays que l'on veut
+carte_pays = world[world["ADMIN"].isin(pays_cibles)] # isin sert à filtrer et sélectionner des données dans un dataframe
 
+# Faire une figure des pays étudiés
 fig, ax = plt.subplots(figsize=(8, 8))
-carte_pays.plot(ax=ax, color="#e8ecef", edgecolor="black", linewidth=1)
-plt.title("Pologne, Lituanie, Slovaquie,  Biélorussie et Ukraine")
+carte_pays.plot(ax=ax, color="#e8ecef", edgecolor="black", linewidth=1) # pays en blanc avec un contour noir
+plt.title("Pologne, Lituanie, Slovaquie,  Biélorussie et Ukraine") # titre
 plt.show()
 
 # Faire apparaitre la position des loups sur la carte
-
 ax = gdf.plot(color='red') # couleur des points en rouge
-carte_pays.plot(ax=ax, color="#e8ecef00", edgecolor="black", linewidth=1) # couleur transparente
-plt.title("Pologne, Lituanie, Slovaquie, Biélorussie (et Ukraine)")
+carte_pays.plot(ax=ax, color="#e8ecef00", edgecolor="black", linewidth=1) # couleur de la carte transparente
+plt.title("Pologne, Lituanie, Slovaquie, Biélorussie et Ukraine")
 plt.show()
 
 #Afficher des ligne ou colonnes du tableau pour selectionner ----
-
-print ("proba dêtre en cluster 1 avec k=5")
-print ("crochets simples", type( df_wolf_microsat ["cluster1_k5"]), df_wolf_microsat ["cluster1_k5"]) #colonne de proba que le sample soit en cluster 1 (dans le cas ou k=5)
-
-print ("     ")
-print ("crochets doubles ", type ( df_wolf_microsat [ ["cluster1_k5"] ] ), df_wolf_microsat[ ["cluster1_k5"] ])
-print ("1ere ligne du data.frame")
-print(df_wolf_microsat[ ["region"]])
-
 # Filtrer les lignes ou region = WPL I
-Wpl_li = df_wolf_microsat [ df_wolf_microsat ['region'] == "WPL I"]
-print(Wpl_li)
+Wpl_li = df_wolf_microsat [ df_wolf_microsat ['region'] == "WPL I"] # selectionner les lignes dont la region est WPLI (west Pologne partie I) et les stocker dans un nouveu dataframe
+print(Wpl_li) # afficher le nouveau df pour verifier
 #voir le masque boolean
 print ("masque booleen") 
-print (df_wolf_microsat ['region'] == "WPL I")
+print (df_wolf_microsat ['region'] == "WPL I") # affiche vrai ou faux sur la region, sur le df initial
 print ("tentative indexation")
 
 #Moyenne pour REGION WPL I 
 print ("                        ")
-print (" Cas où k=3")
+print (" Cas où k=3") # k=3 correspond a une separation de l'ensemble des genotypes de la pop en 3 clusters
 print(Wpl_li.iloc[ : , 31])#colonne de la region
-print (Wpl_li.iloc [ : , 32:35]) # colonnes de la proba du cluster pour k = 3 (toutes lignes)
+print (Wpl_li.iloc [ : , 32:35]) # colonnes de la proba du cluster pour k = 3 (toutes lignes), col 32 a 34 (ecrit jusqu'a 35 car python exclu la borne superieure de l'intervalle)
 print (Wpl_li.iloc [1:2 , 32:35 ]) # col proba cluster k3 (ligne1)
-print("test !!")
+print ("                ")
 
 ## calculer la moyenne des proba de cluster dans chaque region
-mean_Wpl_c1_k3 = statistics.mean (Wpl_li.iloc [ : , 32])
-# statistics.mean (Wpl_li.iloc['cluster1_k3'])
+mean_Wpl_c1_k3 = statistics.mean (Wpl_li.iloc [ : , 32]) # proba que l'ind soit dans le cluster 1 (pour k = 3)(indexer avec numero de colonne)
+statistics.mean (Wpl_li.iloc[ : , 'cluster1_k3']) # idem en indexant avec le nom de la colonne : meme resultat
 print ("mean_Wpl_c1_k3 = ", mean_Wpl_c1_k3 )
-mean_Wpl_c2_k3 = statistics.mean (Wpl_li.iloc [ : , 33])
-mean_Wpl_c3_k3 = statistics.mean (Wpl_li.iloc [ : , 34])
+mean_Wpl_c2_k3 = statistics.mean (Wpl_li.iloc [ : , 33]) # proba cluster 2
+mean_Wpl_c3_k3 = statistics.mean (Wpl_li.iloc [ : , 34]) # proba cluster 3 
+print("mean_Wpl pour cluster 1, 2, 3 respectivement dans le cas où k=3 : ", mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3 ) # afficher les 3 moyennes pour WPL I
 
-print("mean_Wpl pour cluster 1, 2, 3 respectivement dans le cas où k=3 : ", mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3 )
 ## test pour piechart ----
 print("avant le piechart")
-labels_cluster_k3 = ["cluster1_k3" , "cluster2_k3" , "cluster3_k3"]
-values_cluster_k3 = [Wpl_li.iloc [ 2 , 32:35 ]]
-print (labels_cluster_k3, values_cluster_k3)
-plt.pie (x = (mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3), labels = labels_cluster_k3)
-plt.title ("Pie chart des probabilités par cluster pour k=3, Region WPL I")
-plt.show()
+labels_cluster_k3 = ["cluster1_k3" , "cluster2_k3" , "cluster3_k3"] # creee un vecteur pour les etiquettes du diagramme circulaire/cammembert
+# values_cluster_k3 = [Wpl_li.iloc [ 2 , 32:35 ]]
+# print (labels_cluster_k3, values_cluster_k3)
+plt.pie (x = (mean_Wpl_c1_k3, mean_Wpl_c2_k3, mean_Wpl_c3_k3), labels = labels_cluster_k3) # creer le diagramme circulaire
+plt.title ("Pie chart des probabilités par cluster pour k=3, Region WPL I") #v ajoute un titre au diagramme
+plt.show() # affiche le diagramme
 
 #cas avec 5 clusters
 print ("                    ")
 print ("cas avec 5 cluster pour region WPL I")
 
-## calculer la moyenne des proba de cluster dans chaque region pour k=5
-mean_Wpl_c1_k5 = statistics.mean (Wpl_li.iloc [ : , 35])
-# statistics.mean (Wpl_li.iloc['cluster1_k3'])
-print ("mean_Wpl_c1_k5 = ", mean_Wpl_c1_k5 )
-mean_Wpl_c2_k5 = statistics.mean (Wpl_li.iloc [ : , 36])
-mean_Wpl_c3_k5 = statistics.mean (Wpl_li.iloc [ : , 37])
-mean_Wpl_c4_k5 = statistics.mean (Wpl_li.iloc [ : , 38])
-mean_Wpl_c5_k5 = statistics.mean (Wpl_li.iloc [ : , 39])
+# Observer les colonnes qui m'interesse pour les calculs/plots a venirs
+print ("proba dêtre en cluster 1 avec k=5")
+print ("crochets simples", type( df_wolf_microsat ["cluster1_k5"]), df_wolf_microsat ["cluster1_k5"]) #colonne de proba que le sample soit en cluster 1 (dans le cas ou k=5) : sortie en format panda.Series
 
-print("mean_Wpl pour cluster 1, 2, 3, 4, 5, respectivement dans le cas où k=5 : ", mean_Wpl_c1_k5, mean_Wpl_c2_k5, mean_Wpl_c3_k5, mean_Wpl_c4_k5, mean_Wpl_c4_k5 )
+print ("     ") # plus facile pour lire dans le terminal
+print ("crochets doubles ", type ( df_wolf_microsat [ ["cluster1_k5"] ] ), df_wolf_microsat[ ["cluster1_k5"] ]) #idem, mais format panda.dataframe
+print ("                            ")
+print(df_wolf_microsat[ ["region"]]) # affiche le resume de la liste des regions du df 
+
+## calculer la moyenne des proba de cluster dans chaque region pour k=5
+mean_Wpl_c1_k5 = statistics.mean (Wpl_li.iloc [ : , 35]) # calcule la moyenne pour WPL I de la probabilite d'appartenir au cluster 1 quand k=5
+# statistics.mean (Wpl_li.iloc[, : 'cluster1_k3']) 
+print ("mean_Wpl_c1_k5 = ", mean_Wpl_c1_k5 )
+mean_Wpl_c2_k5 = statistics.mean (Wpl_li.iloc [ : , 36]) # cluster 2
+mean_Wpl_c3_k5 = statistics.mean (Wpl_li.iloc [ : , 37]) # cluster 3
+mean_Wpl_c4_k5 = statistics.mean (Wpl_li.iloc [ : , 38]) # cluster 4
+mean_Wpl_c5_k5 = statistics.mean (Wpl_li.iloc [ : , 39]) # cluster 5
+
+print("mean_Wpl pour cluster 1, 2, 3, 4, 5, respectivement dans le cas où k=5 : ", mean_Wpl_c1_k5, mean_Wpl_c2_k5, mean_Wpl_c3_k5, mean_Wpl_c4_k5, mean_Wpl_c4_k5 ) # afficher les valeurs moyennes pour les 5 clusters
 print("avant le piechart")
 labels_cluster_k5 = ["cluster1_k5" , "cluster2_k5" , "cluster3_k5", "cluster4_k5", "cluster5_k5" ]
-values_cluster_k5 = [Wpl_li.iloc [ 2 , 32:35 ]]
-print (labels_cluster_k5, values_cluster_k5)
-plt.pie (x = (mean_Wpl_c1_k5, mean_Wpl_c2_k5, mean_Wpl_c3_k5, mean_Wpl_c4_k5, mean_Wpl_c4_k5), labels = labels_cluster_k5)
-plt.title ("Pie chart des probabilités par cluster pour k=5, Region WPL I")
-plt.show()
+plt.pie (x = (mean_Wpl_c1_k5, mean_Wpl_c2_k5, mean_Wpl_c3_k5, mean_Wpl_c4_k5, mean_Wpl_c4_k5), labels = labels_cluster_k5) # creer le diagramme circulaire 
+plt.title ("Pie chart des probabilités par cluster pour k=5, Region WPL I") # ajout titre
+plt.show() # afficher le diagramme
 
 # Ensuite on veut faire une carte avec l'appartenance moyenne par régions
 # On représentera les appartenances moyennes par région avec un pie chart
 # On doit d'abord faire un tableau avec les génotypes moyens les plus probable par région et les coordonnées moyennes de chaque individus
 # On pourrait faire comme avant et décider de le faire à la main mais on a choisi de le faire grâce à une boucle pour gagner du temps
 print("TEST MOYENNE GENOTYPES PAR REGION")
-zone = []
+zone = [] # création du vecteur dans lequel on va stocker les valeurs issues de la boucle
 # Faire les autres moyennes par régions
-for i in df_wolf_microsat ['region'].unique():
+for i in df_wolf_microsat ['region'].unique(): # pour chaque région différente
    dz_zone = df_wolf_microsat[df_wolf_microsat['region'] == i]
   # On stocke les résultats de la région dans un dictionnaire
    zone.append({
       'region': i,
-      'mean_region_c1_k3': dz_zone.iloc[:, 32].mean(),
+      'mean_region_c1_k3': dz_zone.iloc[:, 32].mean(), # moyenne de la colonne 32 pour la région ciblée
       'mean_region_c2_k3': dz_zone.iloc[:, 33].mean(),
       'mean_region_c3_k3': dz_zone.iloc[:, 34].mean(),
       'mean_coord_X': dz_zone.iloc[:,29].mean(),
@@ -165,8 +158,9 @@ for i in df_wolf_microsat ['region'].unique():
       'mean_region_c4_k5': dz_zone.iloc[:, 38].mean(),
       'mean_region_c5_k5': dz_zone.iloc[:, 39].mean(),
   })
-df_zone = pd.DataFrame(zone)
-print(df_zone)
+df_zone = pd.DataFrame(zone) # transformation en dataframe
+print(df_zone) # affichage
+
 # Figure et axe principal de la carte
 fig, ax = plt.subplots(figsize=(10, 10))
 
@@ -178,7 +172,7 @@ couleurs = ["#1f77b4", "#ff7f0e", "#2ca02c"]
 
 # Boucle pour dessiner chaque pie chart sur la carte
 print("zone selectionnees pour carto",df_zone.iloc[:11,0]) # vérifier qu'on exclue bien les putative disperseurs
-for idx,reg in df_zone.iloc[:11,:].iterrows(): # on ne veut pas prendre le diagramme des putative disperseurs
+for idx,reg in df_zone.iloc[:11,:].iterrows(): # on ne veut pas prendre le diagramme des putative disperseurs, iterrows permet d'accéder aux colonnes via reg
   # Créer un mini-cadre (0.8 pouce x 0.8 pouce) centré sur (x, y)
   ax_pie = inset_axes(
       ax,
